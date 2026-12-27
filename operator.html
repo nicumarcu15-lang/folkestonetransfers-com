@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Operator Panel — Folkestone Transfers</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --navy: #0f3b6e;
+      --navy-2: #1a569c;
+      --gold: #d4a62a;
+      --gold-hover: #e2b83f;
+      --text: #0f243d;
+      --muted: #52677d;
+      --border: #dce6f2;
+      --ok-bg: #e7f6ec;
+      --ok-text: #165b33;
+      --warn-bg: #fff6df;
+      --warn-text: #7a5400;
+      --bad-bg: #fdecec;
+      --bad-text: #842029;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { font-weight: 800; letter-spacing: 0.04em; }
+    .brand small { display: block; color: var(--gold); font-size: 0.72rem; letter-spacing: 0.12em; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: var(--gold);
+      color: var(--navy);
+    }
+    button:hover { background: var(--gold-hover); }
+    button.secondary { background: var(--navy-2); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    button.ghost { background: #eef3f9; color: var(--navy); border: 1px solid var(--border); }
+    button.danger { background: #f8d7da; color: var(--bad-text); }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 18px 14px 48px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .stat span { font-size: 0.75rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .stat strong { display: block; font-size: 1.6rem; color: var(--navy); margin-top: 2px; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    input, select, textarea {
+      padding: 8px 10px;
+      border: 1px solid #c5d4e6;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    .cards { display: grid; gap: 12px; }
+    .booking {
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--navy);
+      border-radius: 10px;
+      padding: 14px;
+      background: #fcfdff;
+    }
+    .booking.paid { border-left-color: #1e7e46; }
+    .booking.pending { border-left-color: var(--gold); }
+    .booking-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .badge.pending { background: var(--warn-bg); color: var(--warn-text); }
+    .badge.confirmed, .badge.paid { background: var(--ok-bg); color: var(--ok-text); }
+    .badge.cancelled, .badge.unpaid { background: var(--bad-bg); color: var(--bad-text); }
+    .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 14px; font-size: 0.9rem; }
+    .booking-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .row-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 720px) { .row-grid { grid-template-columns: 1fr; } }
+    .msg { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">FOLKESTONE TRANSFERS <small>OPERATOR CONSOLE</small></div>
+    <div class="top-actions">
+      <button type="button" class="secondary" id="btn-sound">Sound: ON</button>
+      <button type="button" class="secondary" id="btn-sync">Sync API</button>
+      <button type="button" id="btn-demo">+ Test Booking</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stats">
+      <div class="stat"><span>Total Bookings</span><strong id="st-total">0</strong></div>
+      <div class="stat"><span>Pending</span><strong id="st-pending">0</strong></div>
+      <div class="stat"><span>Paid (Stripe/Card)</span><strong id="st-paid">0</strong></div>
+      <div class="stat"><span>Est. Revenue</span><strong id="st-revenue">£0</strong></div>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div class="filters">
+          <select id="filter-status">
+            <option value="all">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <select id="filter-payment">
+            <option value="all">All payments</option>
+            <option value="paid">Paid</option>
+            <option value="unpaid">Unpaid</option>
+            <option value="refunded">Refunded</option>
+          </select>
+          <input id="search-box" placeholder="Search ref, name, phone, route...">
+        </div>
+        <div class="filters">
+          <button type="button" class="ghost" id="btn-export">Export JSON</button>
+          <button type="button" class="danger" id="btn-clear">Clear Local</button>
+        </div>
+      </div>
+
+      <div id="bookings-list" class="cards"></div>
+      <p class="msg" id="sync-status">Mode: Local storage + optional API sync.</p>
+    </section>
+
+    <section class="panel">
+      <h3 style="margin-top:0;">Import Booking JSON / Paste from WhatsApp or Webhook</h3>
+      <textarea id="import-json" rows="4" style="width:100%;" placeholder='{"booking_id":"FT-ABC123","route":"Folkestone -> Gatwick","fare":120,"date":"2026-12-30","time":"06:00","name":"John Doe","phone":"+447700900000","address":"Folkestone","status":"pending","payment_status":"unpaid"}'></textarea>
+      <div class="booking-actions">
+        <button type="button" id="btn-import">Import Booking</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3 style="margin-top:0;">API &amp; Payment Sync Settings</h3>
+      <div class="row-grid">
+        <div>
+          <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;">Bookings Endpoint (GET/POST)</label>
+          <input id="cfg-endpoint" style="width:100%;" placeholder="https://your-backend.example/api/bookings">
+        </div>
+        <div>
+          <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;">API Key / Bearer Token (optional)</label>
+          <input id="cfg-token" style="width:100%;" placeholder="optional token">
+        </div>
+      </div>
+      <div class="booking-actions">
+        <button type="button" id="btn-save-cfg">Save Config</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "ft_operator_bookings_v1";
+    const CFG_KEY = "ft_operator_cfg_v1";
+    let soundEnabled = true;
+    let lastKnownIds = new Set();
+
+    const defaultCfg = { endpoint: "", token: "" };
+
+    function loadCfg() {
+      try { return { ...defaultCfg, ...JSON.parse(localStorage.getItem(CFG_KEY) || "{}") }; }
+      catch { return { ...defaultCfg }; }
+    }
+
+    function saveCfg(cfg) {
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+    }
+
+    function loadBookings() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function saveBookings(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function beep() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 220);
+      } catch {}
+    }
+
+    function upsertBookings(incoming) {
+      const arr = Array.isArray(incoming) ? incoming : [incoming];
+      const current = loadBookings();
+      const map = new Map(current.map(b => [b.booking_id, b]));
+      let hasNew = false;
+
+      for (const b of arr) {
+        if (!b || !b.booking_id) continue;
+        if (!lastKnownIds.has(b.booking_id) && !map.has(b.booking_id)) {
+          hasNew = true;
+        }
+        map.set(b.booking_id, {
+          status: "pending",
+          payment_status: "unpaid",
+          source: "folkestonetransfers.com",
+          ...map.get(b.booking_id),
+          ...b
+        });
+      }
+
+      const merged = Array.from(map.values()).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+      saveBookings(merged);
+      lastKnownIds = new Set(merged.map(b => b.booking_id));
+      if (hasNew) beep();
+      render();
+    }
+
+    function setStatus(id, status) {
+      const list = loadBookings().map(b => b.booking_id === id ? { ...b, status } : b);
+      saveBookings(list);
+      render();
+    }
+
+    function setPayment(id, payment_status) {
+      const list = loadBookings().map(b => b.booking_id === id ? { ...b, payment_status } : b);
+      saveBookings(list);
+      render();
+    }
+
+    function removeBooking(id) {
+      const list = loadBookings().filter(b => b.booking_id !== id);
+      saveBookings(list);
+      render();
+    }
+
+    function render() {
+      const list = loadBookings();
+      const fStatus = document.getElementById("filter-status").value;
+      const fPay = document.getElementById("filter-payment").value;
+      const q = document.getElementById("search-box").value.trim().toLowerCase();
+
+      const total = list.length;
+      const pending = list.filter(b => b.status === "pending").length;
+      const paidList = list.filter(b => b.payment_status === "paid");
+      const revenue = paidList.reduce((sum, b) => sum + Number(b.fare || 0), 0);
+
+      document.getElementById("st-total").textContent = total;
+      document.getElementById("st-pending").textContent = pending;
+      document.getElementById("st-paid").textContent = paidList.length;
+      document.getElementById("st-revenue").textContent = "£" + revenue.toFixed(0);
+
+      const filtered = list.filter(b => {
+        if (fStatus !== "all" && b.status !== fStatus) return false;
+        if (fPay !== "all" && b.payment_status !== fPay) return false;
+        if (q) {
+          const hay = JSON.stringify(b).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById("bookings-list");
+      if (!filtered.length) {
+        container.innerHTML = '<p class="msg">No bookings match the current filter.</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(b => `
+        <article class="booking ${b.payment_status === "paid" ? "paid" : b.status === "pending" ? "pending" : ""}">
+          <div class="booking-head">
+            <div>
+              <strong>${b.booking_id}</strong> · <span>${b.route || "-"}</span> · <strong>£${Number(b.fare || 0).toFixed(2)}</strong>
+            </div>
+            <div>
+              <span class="badge ${b.status}">${b.status}</span>
+              <span class="badge ${b.payment_status}">${b.payment_status}</span>
+            </div>
+          </div>
+          <div class="meta">
+            <div><strong>When:</strong> ${b.date || "-"} ${b.time || ""}</div>
+            <div><strong>Passenger:</strong> ${b.name || "-"} (${b.phone || "-"})</div>
+            <div><strong>Address:</strong> ${b.address || "-"}</div>
+            <div><strong>Pax / Bags:</strong> ${b.passengers || 1} / ${b.bags || 0}${b.flight ? ` · Flight: ${b.flight}` : ""}</div>
+          </div>
+          ${b.notes ? `<div class="msg"><strong>Notes:</strong> ${b.notes}</div>` : ""}
+          <div class="booking-actions">
+            <button type="button" onclick="setStatus('${b.booking_id}','confirmed')">Confirm</button>
+            <button type="button" class="ghost" onclick="setStatus('${b.booking_id}','completed')">Complete</button>
+            <button type="button" class="ghost" onclick="setPayment('${b.booking_id}','paid')">Mark Paid</button>
+            <button type="button" class="danger" onclick="setStatus('${b.booking_id}','cancelled')">Cancel</button>
+            <button type="button" class="ghost" onclick="removeBooking('${b.booking_id}')">Delete</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    async function syncApi() {
+      const cfg = loadCfg();
+      const statusEl = document.getElementById("sync-status");
+      if (!cfg.endpoint) {
+        statusEl.textContent = "No API endpoint configured. Showing local bookings.";
+        return;
+      }
+      statusEl.textContent = "Syncing...";
+      try {
+        const headers = {};
+        if (cfg.token) headers.Authorization = "Bearer " + cfg.token;
+        const res = await fetch(cfg.endpoint, { headers });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const items = Array.isArray(data) ? data : (data.bookings || []);
+        upsertBookings(items);
+        statusEl.textContent = "Synced at " + new Date().toLocaleTimeString();
+      } catch (err) {
+        statusEl.textContent = "Sync failed: " + err.message;
+      }
+    }
+
+    document.getElementById("btn-sound").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = "Sound: " + (soundEnabled ? "ON" : "OFF");
+    });
+    document.getElementById("btn-sync").addEventListener("click", syncApi);
+    document.getElementById("btn-demo").addEventListener("click", () => {
+      const id = "FT-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+      upsertBookings({
+        booking_id: id,
+        source: "folkestonetransfers.com",
+        route: "Folkestone -> Gatwick",
+        fare: 120,
+        date: new Date().toISOString().slice(0, 10),
+        time: "06:30",
+        name: "Test Passenger",
+        phone: "+447402155521",
+        address: "Sandgate Rd, Folkestone",
+        passengers: 2,
+        bags: 2,
+        status: "pending",
+        payment_status: "unpaid"
+      });
+    });
+    document.getElementById("btn-import").addEventListener("click", () => {
+      const raw = document.getElementById("import-json").value.trim();
+      if (!raw) return;
+      try {
+        upsertBookings(JSON.parse(raw));
+        document.getElementById("import-json").value = "";
+      } catch {
+        alert("Invalid JSON.");
+      }
+    });
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(loadBookings(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bookings-export.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      if (confirm("Clear all local bookings?")) {
+        saveBookings([]);
+        lastKnownIds.clear();
+        render();
+      }
+    });
+    document.getElementById("btn-save-cfg").addEventListener("click", () => {
+      saveCfg({
+        endpoint: document.getElementById("cfg-endpoint").value.trim(),
+        token: document.getElementById("cfg-token").value.trim()
+      });
+      document.getElementById("sync-status").textContent = "API config saved.";
+    });
+
+    ["filter-status", "filter-payment", "search-box"].forEach(id => {
+      document.getElementById(id).addEventListener("input", render);
+      document.getElementById(id).addEventListener("change", render);
+    });
+
+    const initialCfg = loadCfg();
+    document.getElementById("cfg-endpoint").value = initialCfg.endpoint;
+    document.getElementById("cfg-token").value = initialCfg.token;
+    lastKnownIds = new Set(loadBookings().map(b => b.booking_id));
+    render();
+    if (initialCfg.endpoint) {
+      syncApi();
+      setInterval(syncApi, 30000);
+    }
+  </script>
+</body>
+</html>
