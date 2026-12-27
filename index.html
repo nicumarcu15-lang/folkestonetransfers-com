@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Folkestone Transfers | Gatwick £120, Heathrow £142</title>
+  <meta name="description" content="Fixed fares for airport transfers in Folkestone. Gatwick £120 and Heathrow £142 including drop-off. Book departures, pickups and local journeys online.">
+  <link rel="canonical" href="https://folkestonetransfers.com/">
+  <meta property="og:title" content="Folkestone Transfers | Gatwick £120, Heathrow £142">
+  <meta property="og:description" content="Fixed fares for airport transfers in Folkestone. Gatwick £120 and Heathrow £142 including drop-off. Book online.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://folkestonetransfers.com/">
+  <meta property="og:site_name" content="Folkestone Transfers">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f3b6e'/%3E%3Ctext x='9' y='25' font-size='25' font-family='Arial' fill='%23d4a62a'%3EF%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --navy: #0f3b6e;
+      --navy-2: #1a569c;
+      --lime: #d4a62a;
+      --lime-hover: #e2b83f;
+      --text: #0f243d;
+      --muted: #4b637d;
+      --border: #dce6f2;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 59, 110, 0.09);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 72px;
+    }
+    a { color: var(--navy); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 20px;
+      box-shadow: 0 2px 12px rgba(15,59,110,0.18);
+    }
+    .brand {
+      color: #fff;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      line-height: 1.05;
+      font-size: 1.05rem;
+    }
+    .brand small {
+      color: var(--lime);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      font-weight: 700;
+    }
+    .brand:hover { text-decoration: none; }
+    header nav { display: flex; gap: 18px; }
+    header nav a { color: #eef4fb; font-size: 0.92rem; font-weight: 600; }
+    header nav a:hover { color: var(--lime); text-decoration: none; }
+    .call {
+      background: var(--lime);
+      color: var(--navy);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    .call:hover { background: var(--lime-hover); text-decoration: none; }
+
+    main { max-width: 1140px; margin: 0 auto; padding: 20px 16px 40px; }
+    section { margin-bottom: 28px; }
+
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 36px 28px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+    .eyebrow {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--navy-2);
+      margin: 0 0 6px;
+    }
+    .hero .eyebrow { color: var(--lime); }
+    .hero h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.08; margin: 0 0 12px; }
+    .hero p { margin: 0 0 10px; color: #f2f6fb; }
+    .hero-service-note { font-size: 0.95rem; color: #dce8f5; }
+    .small { font-size: 0.86rem; color: var(--muted); }
+    .hero .small { color: #e2ecf7; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; align-items: center; }
+    .actions a:not(.button) { color: #fff; font-weight: 700; text-decoration: underline; }
+    .hero-card {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(212,166,42,0.55);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+    .hero-card .price-big { font-size: 2.2rem; font-weight: 900; color: var(--lime); margin: 4px 0; }
+    .hero-card p { font-size: 0.9rem; margin: 6px 0; }
+
+    .button, button.button {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--lime);
+      color: var(--navy);
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s ease;
+    }
+    .button:hover, button.button:hover { background: var(--lime-hover); text-decoration: none; }
+    .button.secondary {
+      background: var(--navy);
+      color: #fff;
+      border: 1px solid rgba(212,166,42,0.45);
+    }
+    .button.secondary:hover { background: var(--navy-2); }
+    .collection-price { font-size: 0.78rem; font-weight: 600; opacity: 0.9; margin-top: 2px; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .section-head h2 { margin: 0; font-size: 1.65rem; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+    .fares {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .fare {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(15,59,110,0.05);
+    }
+    .fare span { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); }
+    .fare h3 { margin: 2px 0 0; font-size: 1.2rem; }
+    .fare strong { font-size: 1.8rem; color: var(--navy); }
+    .fare p { margin: 0 0 8px; font-size: 0.84rem; color: var(--muted); }
+    .fare-booking-options { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+    .fare-payable { font-size: 0.85rem; color: var(--navy); text-decoration: underline; margin-top: auto; }
+    .local-book:hover { border-color: var(--lime); text-decoration: none; transform: translateY(-1px); }
+
+    .direction-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(15,59,110,0.05);
+    }
+    .panel h3 { margin: 0 0 8px; }
+
+    .home-disclosure {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    details.home-more > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px 20px;
+      font-weight: 800;
+      font-size: 1.08rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f7fafe;
+      color: var(--navy);
+    }
+    details.home-more > summary::-webkit-details-marker { display: none; }
+    details.home-more > summary::after { content: "+"; font-size: 1.3rem; color: var(--lime); }
+    details.home-more[open] > summary::after { content: "−"; }
+    .home-more-content { padding: 18px 20px; border-top: 1px solid var(--border); }
+
+    .home-trust {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--lime);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: 0 4px 14px rgba(15,59,110,0.05);
+    }
+    .home-trust h2 { margin: 0 0 8px; }
+
+    .quote {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    form label { display: block; font-weight: 700; font-size: 0.86rem; margin: 12px 0 4px; }
+    form input, form select, form textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #c5d4e6;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    output {
+      display: block;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--navy);
+      margin: 4px 0 10px;
+    }
+    fieldset.payment-choice {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 14px 0;
+    }
+    fieldset.payment-choice legend { font-weight: 700; font-size: 0.86rem; padding: 0 6px; }
+    .payment-choice-option { display: flex; align-items: center; gap: 8px; font-weight: 600; margin: 6px 0; }
+    .payment-choice-option input { width: auto; }
+
+    .status-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #eef6ff;
+      border: 1px solid var(--lime);
+      color: var(--navy);
+      font-size: 0.9rem;
+      display: none;
+    }
+    .status-box.error {
+      background: #fdecec;
+      border-color: #f0b2b2;
+      color: #7c1f1f;
+    }
+    .status-box.show { display: block; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { background: #f2f6fb; color: var(--navy); }
+
+    .faq details {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+    .faq summary { font-weight: 700; cursor: pointer; }
+    .home-steps {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+    }
+    .home-steps ol { padding-left: 20px; }
+    .home-steps li { margin-bottom: 8px; }
+
+    footer {
+      background: var(--navy);
+      color: #e6eff8;
+      padding: 24px 20px;
+      text-align: center;
+      font-size: 0.88rem;
+    }
+    footer strong { color: #fff; font-size: 1rem; }
+    footer a { color: var(--lime); }
+
+    .mobile {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--navy);
+      display: flex;
+      gap: 10px;
+      padding: 10px 14px;
+      z-index: 50;
+      box-shadow: 0 -2px 12px rgba(15,59,110,0.22);
+    }
+    .mobile a {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: var(--navy-2);
+      color: #fff;
+    }
+    .mobile a.trip-help { background: var(--lime); color: var(--navy); }
+
+    @media (max-width: 820px) {
+      header nav { display: none; }
+      .hero, .quote { grid-template-columns: 1fr; }
+      .two { grid-template-columns: 1fr; }
+      .hero { padding: 26px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#top">FOLKESTONE<br><small>TRANSFERS</small></a>
+    <nav>
+      <a href="#fares">Airport fares</a>
+      <a href="#local-fares">Local fares</a>
+      <a href="#airport-booking">Book airport</a>
+      <a href="#other-journey">Other journeys</a>
+    </nav>
+    <a class="call" href="tel:+447402155521">07402 155521</a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">FROM FOLKESTONE TO YOUR NEXT FLIGHT</p>
+        <h1>Folkestone Transfers<br>&amp; Airport Taxi</h1>
+        <p>Gatwick £120 · Heathrow £142<br>Airport drop-off included.</p>
+        <p class="hero-service-note">Council-licensed driver · Up to 4 passengers<br>Book airport transfers at least 12 hours ahead.</p>
+        <p class="small"><strong>Cash or card payment in the car</strong> · Optional online payment via Stripe for airport pickups.</p>
+        <div class="actions">
+          <a class="button" href="#quote">Book your transfer</a>
+          <a href="#fares">View fixed prices</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <p class="eyebrow">QUICK FIXED TOTALS</p>
+        <div class="price-big">£120</div>
+        <p><strong>Folkestone → Gatwick</strong><br>£110 fare + £10 drop-off</p>
+        <hr style="border:0;border-top:1px solid rgba(255,255,255,0.22);margin:12px 0;">
+        <p><strong>Heathrow £142 · London City £133</strong><br>Stansted £158 · Luton £192</p>
+      </div>
+    </section>
+
+    <section id="fares">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">FIVE AIRPORTS. CLEAR DEPARTURE TOTALS.</p>
+          <h2>Folkestone airport transfer fares</h2>
+        </div>
+        <p>One-way departures from Folkestone, up to 4 passengers.<br>Totals include listed drop-off and route supplements.</p>
+      </div>
+      <div class="fares">
+        <article class="fare">
+          <span>LGW / LONDON AIRPORT</span>
+          <h3>Gatwick</h3>
+          <strong>£120</strong>
+          <p>Total one-way departure<br>£110 fare + £10 drop-off</p>
+          <div class="fare-booking-options">
+            <button type="button" class="button" onclick="selectAirportBooking('LGW','outbound')">Folkestone to Gatwick</button>
+            <button type="button" class="button secondary" onclick="selectAirportBooking('LGW','inbound')">Gatwick to Folkestone<span class="collection-price">£124 airport pickup total</span></button>
+          </div>
+        </article>
+        <article class="fare">
+          <span>LHR / LONDON AIRPORT</span>
+          <h3>Heathrow</h3>
+          <strong>£142</strong>
+          <p>Total one-way departure<br>£135 fare + £7 drop-off</p>
+          <div class="fare-booking-options">
+            <button type="button" class="button" onclick="selectAirportBooking('LHR','outbound')">Folkestone to Heathrow</button>
+            <button type="button" class="button secondary" onclick="selectAirportBooking('LHR','inbound')">Heathrow to Folkestone<span class="collection-price">£149 airport pickup total</span></button>
+          </div>
+        </article>
+        <article class="fare">
+          <span>STN / LONDON AIRPORT</span>
+          <h3>Stansted</h3>
+          <strong>£158</strong>
+          <p>Total one-way departure<br>£140 fare + £10 drop-off + £8 route supplement</p>
+          <div class="fare-booking-options">
+            <button type="button" class="button" onclick="selectAirportBooking('STN','outbound')">Folkestone to Stansted</button>
+            <button type="button" class="button secondary" onclick="selectAirportBooking('STN','inbound')">Stansted to Folkestone<span class="collection-price">£162 airport pickup total</span></button>
+          </div>
+        </article>
+        <article class="fare">
+          <span>LCY / LONDON AIRPORT</span>
+          <h3>London City</h3>
+          <strong>£133</strong>
+          <p>Total one-way departure<br>£117 fare + £8 drop-off + £8 route supplement</p>
+          <div class="fare-booking-options">
+            <button type="button" class="button" onclick="selectAirportBooking('LCY','outbound')">Folkestone to London City</button>
+            <button type="button" class="button secondary" onclick="selectAirportBooking('LCY','inbound')">London City to Folkestone<span class="collection-price">£139 airport pickup total</span></button>
+          </div>
+        </article>
+        <article class="fare">
+          <span>LTN / LONDON AIRPORT</span>
+          <h3>Luton</h3>
+          <strong>£192</strong>
+          <p>Total one-way departure<br>£175 fare + £9 drop-off + £8 route supplement</p>
+          <div class="fare-booking-options">
+            <button type="button" class="button" onclick="selectAirportBooking('LTN','outbound')">Folkestone to Luton</button>
+            <button type="button" class="button secondary" onclick="selectAirportBooking('LTN','inbound')">Luton to Folkestone<span class="collection-price">£197 airport pickup total</span></button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="quote">
+      <p class="eyebrow">BOOK YOUR AIRPORT TRANSFER</p>
+      <h2>Where are you travelling?</h2>
+      <p class="small">Choose a direction to open the booking form. For travel both ways, book each journey separately.</p>
+      <div class="direction-cards">
+        <article class="panel">
+          <h3>Folkestone to airport</h3>
+          <p>Travelling to catch a flight? Enter your pickup address and choose your airport.</p>
+          <p class="small">Pay cash or card in the car, or pay online.</p>
+          <button type="button" class="button" onclick="selectAirportBooking('LGW','outbound')">Book a journey to the airport</button>
+        </article>
+        <article class="panel">
+          <h3>Airport to Folkestone</h3>
+          <p>Arriving at the airport? Enter your flight details and your drop-off address.</p>
+          <p class="small">Online payment required before confirmation. £14 Meet &amp; Greet includes up to 60 minutes of pickup parking.</p>
+          <button type="button" class="button secondary" onclick="selectAirportBooking('LGW','inbound')">Book an airport pickup</button>
+        </article>
+      </div>
+    </section>
+
+    <section id="airport-booking" class="home-disclosure">
+      <details class="home-more" id="airport-details" open>
+        <summary>Book an airport transfer (12h notice required)</summary>
+        <div class="home-more-content quote">
+          <div>
+            <h2>Airport transfer request</h2>
+            <p>Departures and airport pickups for up to 4 passengers. Your booking reference is generated instantly and ready for operator confirmation.</p>
+            <p class="small">Online payment for airport pickups is processed securely via Stripe once enabled.</p>
+          </div>
+          <form id="airport-booking-form" class="panel">
+            <div class="two">
+              <div>
+                <label for="ab-direction">Direction</label>
+                <select id="ab-direction">
+                  <option value="outbound">Folkestone → Airport</option>
+                  <option value="inbound">Airport → Folkestone</option>
+                </select>
+              </div>
+              <div>
+                <label for="ab-airport">Airport</label>
+                <select id="ab-airport">
+                  <option value="LGW">Gatwick (LGW)</option>
+                  <option value="LHR">Heathrow (LHR)</option>
+                  <option value="STN">Stansted (STN)</option>
+                  <option value="LCY">London City (LCY)</option>
+                  <option value="LTN">Luton (LTN)</option>
+                </select>
+              </div>
+            </div>
+            <p class="eyebrow" style="margin-top:12px;">ESTIMATED TOTAL</p>
+            <output id="ab-fare" aria-live="polite">£120.00</output>
+            <label for="ab-name">Your full name</label>
+            <input id="ab-name" autocomplete="name" required>
+            <div class="two">
+              <div>
+                <label for="ab-phone">Phone number</label>
+                <input id="ab-phone" type="tel" autocomplete="tel" required>
+              </div>
+              <div>
+                <label for="ab-email">Your email</label>
+                <input id="ab-email" type="email" autocomplete="email" required>
+              </div>
+            </div>
+            <label for="ab-address" id="ab-address-label">Pickup address in Folkestone</label>
+            <input id="ab-address" required>
+            <div id="ab-flight-wrap" style="display:none;">
+              <label for="ab-flight">Flight number &amp; terminal</label>
+              <input id="ab-flight" placeholder="e.g. BA456, Terminal 5">
+            </div>
+            <div class="two">
+              <div>
+                <label for="ab-date">Travel date</label>
+                <input id="ab-date" type="date" required>
+              </div>
+              <div>
+                <label for="ab-time">Pickup time (UK time)</label>
+                <input id="ab-time" type="time" required>
+              </div>
+            </div>
+            <div class="two">
+              <div>
+                <label for="ab-passengers">Passengers</label>
+                <input id="ab-passengers" type="number" min="1" max="4" value="1" required>
+              </div>
+              <div>
+                <label for="ab-bags">Bags</label>
+                <input id="ab-bags" type="number" min="0" max="4" value="1" required>
+              </div>
+            </div>
+            <label for="ab-notes">Additional details (luggage size, child seat, etc.)</label>
+            <textarea id="ab-notes" rows="2"></textarea>
+            <button type="submit" class="button" style="width:100%;margin-top:12px;">Submit airport booking request</button>
+            <div id="ab-status" class="status-box" role="status"></div>
+          </form>
+        </div>
+      </details>
+    </section>
+
+    <section id="london-fares" class="home-disclosure">
+      <details class="home-more">
+        <summary>London taxi fares</summary>
+        <div class="home-more-content">
+          <p class="small">Car for up to 4 passengers. Tunnel and crossing charges are included in all five London fares. Central London also includes the Congestion Charge.</p>
+          <div class="fares">
+            <a class="fare local-book" href="#local-booking" onclick="selectLocalDestination('South London')"><span>FROM FOLKESTONE</span><h3>South London</h3><strong>£100</strong><p>Tunnel and crossing included</p><b class="fare-payable">Book this journey</b></a>
+            <a class="fare local-book" href="#local-booking" onclick="selectLocalDestination('West London')"><span>FROM FOLKESTONE</span><h3>West London</h3><strong>£120</strong><p>Tunnel and crossing included</p><b class="fare-payable">Book this journey</b></a>
+            <a class="fare local-book" href="#local-booking" onclick="selectLocalDestination('North London')"><span>FROM FOLKESTONE</span><h3>North London</h3><strong>£130</strong><p>Tunnel and crossing included</p><b class="fare-payable">Book this journey</b></a>
+            <a class="fare local-book" href="#local-booking" onclick="selectLocalDestination('East London')"><span>FROM FOLKESTONE</span><h3>East London</h3><strong>£115</strong><p>Tunnel and crossing included</p><b class="fare-payable">Book this journey</b></a>
+            <a class="fare local-book" href="#local-booking" onclick="selectLocalDestination('Central London')"><span>FROM FOLKESTONE</span><h3>Central London</h3><strong>£135</strong><p>Congestion &amp; crossing included</p><b class="fare-payable">Book this journey</b></a>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="local-fares" class="home-disclosure">
+      <details class="home-more">
+        <summary>Local taxi fares</summary>
+        <div class="home-more-content">
+          <p class="small">One-way fares for a standard car carrying up to 4 passengers. Select your destination to open the booking form.</p>
+          <div class="fares">
+            <a class="fare local-book" href="#local-booking" onclick="selectLocalDestination('Dover')"><span>FROM FOLKESTONE</span><h3>Dover</h3><strong>£18</strong><b class="fare-payable">Book this journey</b></a>
+            <a class="fare local-book" href="#local-booking" onclick="selectLocalDestination('Ashford')"><span>FROM FOLKESTONE</span><h3>Ashford</h3><strong>£28</strong><b class="fare-payable">Book this journey</b></a>
+            <a class="fare local-book" href="#local-booking" onclick="selectLocalDestination('Canterbury')"><span>FROM FOLKESTONE</span><h3>Canterbury</h3><strong>£29</strong><b class="fare-payable">Book this journey</b></a>
+            <a class="fare local-book" href="#local-booking" onclick="selectLocalDestination('Deal')"><span>FROM FOLKESTONE</span><h3>Deal</h3><strong>£30</strong><b class="fare-payable">Book this journey</b></a>
+            <a class="fare local-book" href="#local-booking" onclick="selectLocalDestination('Lydd')"><span>FROM FOLKESTONE</span><h3>Lydd</h3><strong>£35</strong><b class="fare-payable">Book this journey</b></a>
+            <a class="fare local-book" href="#local-booking" onclick="selectLocalDestination('Maidstone')"><span>FROM FOLKESTONE</span><h3>Maidstone</h3><strong>£58</strong><b class="fare-payable">Book this journey</b></a>
+            <a class="fare local-book" href="#local-booking" onclick="selectLocalDestination('Margate')"><span>FROM FOLKESTONE</span><h3>Margate</h3><strong>£48</strong><b class="fare-payable">Book this journey</b></a>
+            <a class="fare local-book" href="#local-booking" onclick="selectLocalDestination('Ramsgate')"><span>FROM FOLKESTONE</span><h3>Ramsgate</h3><strong>£47</strong><b class="fare-payable">Book this journey</b></a>
+            <a class="fare local-book" href="#local-booking" onclick="selectLocalDestination('Broadstairs')"><span>FROM FOLKESTONE</span><h3>Broadstairs</h3><strong>£48</strong><b class="fare-payable">Book this journey</b></a>
+            <a class="fare local-book" href="#local-booking" onclick="selectLocalDestination('Dymchurch')"><span>FROM FOLKESTONE</span><h3>Dymchurch</h3><strong>£20</strong><b class="fare-payable">Book this journey</b></a>
+            <a class="fare local-book" href="#local-booking" onclick="selectLocalDestination('New Romney')"><span>FROM FOLKESTONE</span><h3>New Romney</h3><strong>£31</strong><b class="fare-payable">Book this journey</b></a>
+            <a class="fare local-book" href="#local-booking" onclick="selectLocalDestination('William Harvey Hospital')"><span>FROM FOLKESTONE</span><h3>William Harvey Hospital</h3><strong>£26</strong><b class="fare-payable">Book this journey</b></a>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="local-booking" class="home-disclosure">
+      <details class="home-more" id="local-details">
+        <summary>Book a local or London journey</summary>
+        <div class="home-more-content quote">
+          <div>
+            <h2>Book a local or London journey</h2>
+            <p>Departures from Folkestone. Send your booking request; your journey is confirmed only after we accept it.</p>
+          </div>
+          <form id="local-booking-form" class="panel">
+            <label for="lb-destination">Destination</label>
+            <select id="lb-destination">
+              <option value="Dover" data-fare="18">Dover — £18</option>
+              <option value="Ashford" data-fare="28">Ashford — £28</option>
+              <option value="Canterbury" data-fare="29">Canterbury — £29</option>
+              <option value="Deal" data-fare="30">Deal — £30</option>
+              <option value="Lydd" data-fare="35">Lydd — £35</option>
+              <option value="Maidstone" data-fare="58">Maidstone — £58</option>
+              <option value="Margate" data-fare="48">Margate — £48</option>
+              <option value="Ramsgate" data-fare="47">Ramsgate — £47</option>
+              <option value="Broadstairs" data-fare="48">Broadstairs — £48</option>
+              <option value="Dymchurch" data-fare="20">Dymchurch — £20</option>
+              <option value="New Romney" data-fare="31">New Romney — £31</option>
+              <option value="William Harvey Hospital" data-fare="26">William Harvey Hospital — £26</option>
+              <option value="South London" data-fare="100">South London — £100</option>
+              <option value="West London" data-fare="120">West London — £120</option>
+              <option value="North London" data-fare="130">North London — £130</option>
+              <option value="East London" data-fare="115">East London — £115</option>
+              <option value="Central London" data-fare="135">Central London — £135</option>
+            </select>
+            <p class="eyebrow" style="margin-top:12px;">ONE-WAY FARE</p>
+            <output id="lb-fare" aria-live="polite">£18.00</output>
+            <label for="lb-name">Your full name</label>
+            <input id="lb-name" autocomplete="name" required>
+            <div class="two">
+              <div>
+                <label for="lb-phone">Phone number</label>
+                <input id="lb-phone" type="tel" autocomplete="tel" required>
+              </div>
+              <div>
+                <label for="lb-email">Your email</label>
+                <input id="lb-email" type="email" autocomplete="email" required>
+              </div>
+            </div>
+            <label for="lb-pickup">Pickup address in Folkestone</label>
+            <input id="lb-pickup" autocomplete="street-address" required>
+            <label for="lb-dropoff">Exact destination address</label>
+            <input id="lb-dropoff" required>
+            <div class="two">
+              <div>
+                <label for="lb-date">Travel date</label>
+                <input id="lb-date" type="date" required>
+              </div>
+              <div>
+                <label for="lb-time">Pickup time (UK time)</label>
+                <input id="lb-time" type="time" required>
+              </div>
+            </div>
+            <div class="two">
+              <div>
+                <label for="lb-passengers">Passengers</label>
+                <input id="lb-passengers" type="number" min="1" max="4" value="1" required>
+              </div>
+              <div>
+                <label for="lb-bags">Bags</label>
+                <input id="lb-bags" type="number" min="0" max="4" value="0" required>
+              </div>
+            </div>
+            <label for="lb-notes">Additional details</label>
+            <textarea id="lb-notes" rows="2"></textarea>
+            <fieldset class="payment-choice">
+              <legend>How would you like to pay?</legend>
+              <label class="payment-choice-option"><input type="radio" name="paymentMethod" value="driver" checked> Pay to driver in car — cash or card</label>
+              <label class="payment-choice-option"><input type="radio" name="paymentMethod" value="online"> Pay online via Stripe (optional)</label>
+            </fieldset>
+            <button type="submit" class="button" style="width:100%;">Send booking request</button>
+            <div id="lb-status" class="status-box" role="status"></div>
+          </form>
+        </div>
+      </details>
+    </section>
+
+    <section id="your-car-driver" class="home-trust">
+      <p class="eyebrow">YOUR CAR &amp; DRIVER</p>
+      <h2>Local service. Direct contact.</h2>
+      <p>Vehicle and driver licensed by Folkestone &amp; Hythe District Council, including an enhanced DBS check. Standard car up to 4 passengers.</p>
+      <p><a href="tel:+447402155521">Call 07402 155521</a> · <a href="https://wa.me/447402155521" target="_blank" rel="noopener">Discuss on WhatsApp</a></p>
+    </section>
+
+    <section class="home-disclosure">
+      <details class="home-more">
+        <summary>Airport charges explained</summary>
+        <div class="home-more-content">
+          <p class="small">Standard short-stop drop-off charges. Our fixed £8 route supplement applies to Stansted, Luton (Dartford Crossing) and London City (Blackwall Tunnel).</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Airport</th><th>Drop-off</th><th>Included stay</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Gatwick</th><td>£10</td><td>First 10 minutes</td></tr>
+                <tr><th scope="row">Heathrow</th><td>£7</td><td>Per entry</td></tr>
+                <tr><th scope="row">Stansted</th><td>£10</td><td>Up to 15 minutes</td></tr>
+                <tr><th scope="row">London City</th><td>£8</td><td>Up to 5 minutes</td></tr>
+                <tr><th scope="row">Luton</th><td>£9</td><td>Up to 12 minutes</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="other-journey" class="home-disclosure">
+      <details class="home-more">
+        <summary>Request a quote for another route</summary>
+        <div class="home-more-content quote">
+          <div>
+            <h2>Other journey — Request a quote</h2>
+            <p>Need a journey outside our listed routes? Enter your full pickup and destination addresses and we will reply with a personal quote.</p>
+          </div>
+          <form id="other-journey-form" class="panel">
+            <label for="oq-pickup">Pickup address and postcode</label>
+            <input id="oq-pickup" required>
+            <label for="oq-dropoff">Destination address and postcode</label>
+            <input id="oq-dropoff" required>
+            <div class="two">
+              <div><label for="oq-date">Travel date</label><input id="oq-date" type="date" required></div>
+              <div><label for="oq-time">Pickup time (UK)</label><input id="oq-time" type="time" required></div>
+            </div>
+            <label for="oq-name">Your full name</label>
+            <input id="oq-name" required>
+            <div class="two">
+              <div><label for="oq-phone">Phone number</label><input id="oq-phone" type="tel" required></div>
+              <div><label for="oq-email">Your email</label><input id="oq-email" type="email" required></div>
+            </div>
+            <label for="oq-details">Additional details</label>
+            <textarea id="oq-details" rows="2"></textarea>
+            <button type="submit" class="button" style="width:100%;margin-top:12px;">Request a quote by email</button>
+          </form>
+        </div>
+      </details>
+    </section>
+
+    <section id="booking-faq" class="home-disclosure">
+      <details class="home-more">
+        <summary>Booking questions and answers</summary>
+        <div class="home-more-content faq">
+          <details><summary>How can I pay?</summary><p>Departures from Folkestone, local journeys and London transfers can be paid in cash or by card in the car, with optional online payment. Advance payment is required to confirm airport pickups.</p></details>
+          <details><summary>What does airport Meet &amp; Greet include?</summary><p>The £14 Meet &amp; Greet fee includes up to 60 minutes of airport pickup parking, measured from car park entry.</p></details>
+          <details><summary>How far in advance should I book an airport transfer?</summary><p>Airport requests require at least 12 hours' notice. Local requests do not have this restriction.</p></details>
+          <details><summary>How do I cancel my booking?</summary><p>Contact us on WhatsApp or email with your booking reference at least 24 hours before pickup for a full refund of the transport fare.</p></details>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <strong>Folkestone Transfers</strong>
+    <p>Airport transfers and local taxi enquiries · <a href="tel:+447402155521">07402 155521</a> · <a href="mailto:folkestonetransfers@yahoo.com">folkestonetransfers@yahoo.com</a></p>
+    <p><a href="#fares">Airport fares</a> · <a href="#local-fares">Local fares</a> · <a href="https://nicumarcu15-lang.github.io/ft-apps/privacy.html">Privacy</a></p>
+  </footer>
+
+  <div class="mobile">
+    <a href="tel:+447402155521">Call 07402 155521</a>
+    <a class="trip-help" href="https://wa.me/447402155521" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+  </div>
+
+  <script>
+    const OPERATOR_API_CONFIG = {
+      bookingEndpoint: "",
+      stripeCheckoutUrl: "",
+      operatorEmail: "folkestonetransfers@yahoo.com",
+      whatsappNumber: "447402155521"
+    };
+
+    const AIRPORT_FARES = {
+      LGW: { name: "Gatwick", outbound: 120, inbound: 124 },
+      LHR: { name: "Heathrow", outbound: 142, inbound: 149 },
+      STN: { name: "Stansted", outbound: 158, inbound: 162 },
+      LCY: { name: "London City", outbound: 133, inbound: 139 },
+      LTN: { name: "Luton", outbound: 192, inbound: 197 }
+    };
+
+    function genRef() {
+      return "FT-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+    }
+
+    function updateAirportFare() {
+      const dir = document.getElementById("ab-direction").value;
+      const code = document.getElementById("ab-airport").value;
+      const total = AIRPORT_FARES[code][dir];
+      document.getElementById("ab-fare").textContent = "£" + total.toFixed(2);
+      const flightWrap = document.getElementById("ab-flight-wrap");
+      const addrLabel = document.getElementById("ab-address-label");
+      if (dir === "inbound") {
+        flightWrap.style.display = "block";
+        addrLabel.textContent = "Drop-off address in Folkestone";
+      } else {
+        flightWrap.style.display = "none";
+        addrLabel.textContent = "Pickup address in Folkestone";
+      }
+    }
+
+    function selectAirportBooking(code, dir) {
+      document.getElementById("ab-airport").value = code;
+      document.getElementById("ab-direction").value = dir;
+      updateAirportFare();
+      document.getElementById("airport-details").open = true;
+      document.getElementById("airport-booking").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function selectLocalDestination(dest) {
+      const sel = document.getElementById("lb-destination");
+      sel.value = dest;
+      updateLocalFare();
+      document.getElementById("local-details").open = true;
+      document.getElementById("local-booking").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function updateLocalFare() {
+      const sel = document.getElementById("lb-destination");
+      const opt = sel.options[sel.selectedIndex];
+      const fare = Number(opt.getAttribute("data-fare") || 0);
+      document.getElementById("lb-fare").textContent = "£" + fare.toFixed(2);
+    }
+
+    async function sendToOperatorOrWhatsApp(payload, statusEl) {
+      statusEl.className = "status-box show";
+      if (OPERATOR_API_CONFIG.bookingEndpoint) {
+        try {
+          const res = await fetch(OPERATOR_API_CONFIG.bookingEndpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("API error");
+          statusEl.textContent = `Booking saved (${payload.booking_id}). Awaiting operator confirmation.`;
+          return;
+        } catch (err) {
+          statusEl.className = "status-box error show";
+          statusEl.textContent = `Could not reach booking API. Please send on WhatsApp with ref ${payload.booking_id}.`;
+        }
+      }
+      const msg = [
+        `New Booking: ${payload.booking_id}`,
+        `Type: ${payload.type}`,
+        `Route: ${payload.route}`,
+        `Fare: £${payload.fare}`,
+        `Date/Time: ${payload.date} ${payload.time}`,
+        `Name: ${payload.name}`,
+        `Phone: ${payload.phone}`,
+        `Address: ${payload.address}`,
+        payload.flight ? `Flight: ${payload.flight}` : "",
+        `Passengers: ${payload.passengers}, Bags: ${payload.bags}`,
+        payload.notes ? `Notes: ${payload.notes}` : ""
+      ].filter(Boolean).join("\n");
+      const waUrl = `https://wa.me/${OPERATOR_API_CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+      statusEl.innerHTML = `Reference <strong>${payload.booking_id}</strong> prepared. <a href="${waUrl}" target="_blank" rel="noopener"><strong>Send on WhatsApp</strong></a>`;
+    }
+
+    document.getElementById("ab-direction").addEventListener("change", updateAirportFare);
+    document.getElementById("ab-airport").addEventListener("change", updateAirportFare);
+    document.getElementById("lb-destination").addEventListener("change", updateLocalFare);
+
+    document.getElementById("airport-booking-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const statusEl = document.getElementById("ab-status");
+      const d = document.getElementById("ab-date").value;
+      const t = document.getElementById("ab-time").value;
+      const dt = new Date(`${d}T${t}:00`);
+      const hoursAhead = (dt.getTime() - Date.now()) / 36e5;
+      if (hoursAhead < 12) {
+        statusEl.className = "status-box error show";
+        statusEl.textContent = "Airport transfers require at least 12 hours' notice. For urgent trips, please call or WhatsApp 07402 155521.";
+        return;
+      }
+      const dir = document.getElementById("ab-direction").value;
+      const code = document.getElementById("ab-airport").value;
+      const payload = {
+        booking_id: genRef(),
+        source: "folkestonetransfers.com",
+        type: "airport_" + dir,
+        route: dir === "outbound" ? `Folkestone -> ${AIRPORT_FARES[code].name}` : `${AIRPORT_FARES[code].name} -> Folkestone`,
+        fare: AIRPORT_FARES[code][dir],
+        date: d,
+        time: t,
+        name: document.getElementById("ab-name").value,
+        phone: document.getElementById("ab-phone").value,
+        email: document.getElementById("ab-email").value,
+        address: document.getElementById("ab-address").value,
+        flight: document.getElementById("ab-flight").value,
+        passengers: document.getElementById("ab-passengers").value,
+        bags: document.getElementById("ab-bags").value,
+        notes: document.getElementById("ab-notes").value,
+        status: "pending",
+        payment_status: "unpaid"
+      };
+      sendToOperatorOrWhatsApp(payload, statusEl);
+    });
+
+    document.getElementById("local-booking-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const sel = document.getElementById("lb-destination");
+      const opt = sel.options[sel.selectedIndex];
+      const payload = {
+        booking_id: genRef(),
+        source: "folkestonetransfers.com",
+        type: "local",
+        route: `Folkestone -> ${sel.value}`,
+        fare: Number(opt.getAttribute("data-fare") || 0),
+        date: document.getElementById("lb-date").value,
+        time: document.getElementById("lb-time").value,
+        name: document.getElementById("lb-name").value,
+        phone: document.getElementById("lb-phone").value,
+        email: document.getElementById("lb-email").value,
+        address: `${document.getElementById("lb-pickup").value} -> ${document.getElementById("lb-dropoff").value}`,
+        passengers: document.getElementById("lb-passengers").value,
+        bags: document.getElementById("lb-bags").value,
+        notes: document.getElementById("lb-notes").value,
+        status: "pending",
+        payment_status: "unpaid"
+      };
+      sendToOperatorOrWhatsApp(payload, document.getElementById("lb-status"));
+    });
+
+    document.getElementById("other-journey-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const subject = "Quote Request - Folkestone Transfers";
+      const body = [
+        `Pickup: ${document.getElementById("oq-pickup").value}`,
+        `Destination: ${document.getElementById("oq-dropoff").value}`,
+        `Date/Time: ${document.getElementById("oq-date").value} ${document.getElementById("oq-time").value}`,
+        `Name: ${document.getElementById("oq-name").value}`,
+        `Phone: ${document.getElementById("oq-phone").value}`,
+        `Email: ${document.getElementById("oq-email").value}`,
+        `Details: ${document.getElementById("oq-details").value}`
+      ].join("\n");
+      window.location.href = `mailto:${OPERATOR_API_CONFIG.operatorEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+
+    updateAirportFare();
+    updateLocalFare();
+  </script>
+</body>
+</html>
