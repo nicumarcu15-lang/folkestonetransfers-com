@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Transfers — Folkestone Transfers</title>
+  <style>
+    :root {
+      --navy: #0b2545;
+      --navy-2: #13315c;
+      --blue: #1d4ed8;
+      --gold: #d4af37;
+      --gold-soft: #fef9e7;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dbe3ef;
+      --ok: #0f766e;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .topbar {
+      background: linear-gradient(90deg, var(--navy), var(--navy-2));
+      color: #fff;
+      border-bottom: 3px solid var(--gold);
+      padding: 14px 18px;
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--gold); color: var(--navy);
+      font-weight: 900; display: grid; place-items: center; font-size: 15px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; }
+    .brand p { margin: 0; font-size: 12px; color: #cbd5e1; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-btn {
+      text-decoration: none; color: #fff;
+      border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.08);
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .nav-btn.gold { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+
+    .wrap {
+      max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px;
+      display: grid; grid-template-columns: 1.25fr 0.85fr; gap: 18px; align-items: start;
+    }
+    @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; box-shadow: 0 4px 18px rgba(11, 37, 69, 0.05);
+    }
+
+    .direction-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: stretch;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 600px) {
+      .direction-bar { grid-template-columns: 1fr; }
+    }
+    .direction-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .dir-btn {
+      border: none;
+      background: transparent;
+      color: var(--navy);
+      padding: 11px 12px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .dir-btn.active {
+      background: var(--navy);
+      color: #fde68a;
+    }
+    .swap-btn {
+      border: 2px solid var(--gold);
+      background: var(--gold-soft);
+      color: var(--navy);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .swap-btn:hover { background: var(--gold); }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .card-title { margin: 0; font-size: 18px; color: var(--navy); }
+    .dir-badge {
+      background: var(--navy);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .chip {
+      border: 1px solid var(--border); background: #f8fafc; color: var(--navy);
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+    input, select, textarea {
+      width: 100%; font: inherit; font-size: 14px; padding: 10px 11px;
+      border: 1px solid var(--border); border-radius: 9px; background: #fff; color: var(--text);
+    }
+    textarea { min-height: 70px; resize: vertical; }
+
+    .pickup-extras {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .pickup-extras.open { display: block; }
+
+    .btn {
+      width: 100%; border: none; border-radius: 10px; padding: 13px 16px;
+      font-size: 15px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(90deg, var(--navy), var(--blue)); color: #fff; }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+
+    .summary-box {
+      background: linear-gradient(180deg, var(--navy), var(--navy-2)); color: #fff;
+      border-radius: var(--radius); padding: 18px; border-top: 4px solid var(--gold);
+    }
+    .summary-box h3 { margin: 0 0 10px; font-size: 15px; color: #fde68a; }
+    .sum-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .sum-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; font-size: 24px; font-weight: 900; color: var(--gold); }
+    .notice {
+      margin-top: 12px; background: var(--gold-soft); border: 1px solid #f2dc94; color: #713f12;
+      border-radius: 10px; padding: 10px 12px; font-size: 12px;
+    }
+    .confirm-card { display: none; margin-top: 14px; border: 2px solid var(--ok); background: #f0fdfa; border-radius: var(--radius); padding: 16px; }
+    .confirm-card.open { display: block; }
+    .confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    @media (max-width: 560px) { .confirm-actions { grid-template-columns: 1fr; } }
+    .badge { display: inline-block; background: var(--navy); color: #fde68a; font-weight: 800; font-size: 12px; padding: 3px 9px; border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo">FT</div>
+        <div>
+          <h1>Folkestone Transfers</h1>
+          <p>Both directions · Estate car (max 4 pax) · Advance booking</p>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a class="nav-btn" href="index.html">Home</a>
+        <a class="nav-btn" href="operator.html">Operator Console</a>
+        <a class="nav-btn gold" id="headerWa" target="_blank" rel="noopener" href="https://wa.me/447700900000">WhatsApp</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="direction-bar">
+        <div class="direction-toggle" role="tablist">
+          <button type="button" class="dir-btn active" data-dir="to_airport">Folkestone → Airport</button>
+          <button type="button" class="dir-btn" data-dir="from_airport">Airport → Folkestone (Pick-up)</button>
+        </div>
+        <button type="button" class="swap-btn" id="btnSwapDir" aria-label="Swap transfer direction">⇄ Swap Direction</button>
+      </div>
+
+      <div class="title-row">
+        <h2 class="card-title" id="formTitle">Book transfer to airport</h2>
+        <span class="dir-badge" id="dirBadge">Folkestone → Airport</span>
+      </div>
+      <p class="sub" id="formSub">Pickup in Folkestone &amp; Kent, fixed fare to UK airports.</p>
+
+      <div class="presets" id="presetBar"></div>
+
+      <form id="bookingForm">
+        <label id="lblPickup">Pickup address / postcode
+          <input id="fPickup" required value="Folkestone, CT20" />
+        </label>
+
+        <label id="lblDropoff">Drop-off airport / terminal
+          <input id="fDropoff" required value="Gatwick Airport (LGW) (North Terminal), UK" />
+        </label>
+
+        <div class="pickup-extras" id="pickupExtras">
+          <div class="grid-2">
+            <label style="margin-bottom:0;">Flight number (required for pick-up)
+              <input id="fFlight" placeholder="e.g. BA2612" />
+            </label>
+            <label style="margin-bottom:0;">Meet &amp; greet preference
+              <select id="fMeet">
+                <option value="Arrivals hall sign">Arrivals hall sign</option>
+                <option value="Call/WhatsApp on landing">Call/WhatsApp on landing</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <label id="lblWhen">Pickup date &amp; time
+            <input id="fPickupAt" type="datetime-local" required />
+          </label>
+          <label>Passengers (Estate max 4)
+            <select id="fPax">
+              <option value="1">1 passenger</option>
+              <option value="2" selected>2 passengers</option>
+              <option value="3">3 passengers</option>
+              <option value="4">4 passengers</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label>Luggage (bags)
+            <input id="fBags" type="number" min="0" max="6" value="2" />
+          </label>
+          <label>Full name
+            <input id="fName" required placeholder="Your name" />
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label>Mobile / WhatsApp number
+            <input id="fPhone" type="tel" required placeholder="+44 7..." />
+          </label>
+          <label>Email (optional)
+            <input id="fEmail" type="email" placeholder="you@example.com" />
+          </label>
+        </div>
+
+        <label>Notes for driver (optional)
+          <textarea id="fNote" placeholder="Child seat, terminal info, gate details..."></textarea>
+        </label>
+
+        <button class="btn btn-primary" type="submit" id="btnSubmit">Request Booking</button>
+      </form>
+
+      <div class="confirm-card" id="confirmCard"></div>
+    </section>
+
+    <aside>
+      <div class="summary-box">
+        <h3>Fare Summary</h3>
+        <div class="sum-row"><span>Direction</span><span id="sumDir">Folkestone → Airport</span></div>
+        <div class="sum-row"><span>Vehicle</span><span>Estate (max 4 pax)</span></div>
+        <div class="sum-row"><span>Base fare</span><span id="sumBase">£116</span></div>
+        <div class="sum-row"><span>Airport fee</span><span id="sumDrop">£10</span></div>
+        <div class="sum-row"><span>Dartford / extras</span><span id="sumExtras">£0</span></div>
+        <div class="sum-total"><span>Total</span><span id="sumTotal">£126</span></div>
+      </div>
+
+      <div class="notice">
+        <strong>Advance booking notice:</strong> Please book in advance. Standard estate car up to 4 passengers only. Airport pick-ups monitor flight arrival times when a flight number is provided.
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const FT_RTDB_URL = 'https://fat-booking-manager-default-rtdb.europe-west1.firebasedatabase.app';
+    const FT_SOURCE_SITE = 'folkestonetransfers.com';
+    const FT_BUSINESS_WA = '447700900000';
+
+    const FT_WEB_BOOKINGS_KEY = 'ft_web_bookings_v1';
+    const FT_OPERATOR_JOBS_KEY = 'ft_operator_jobs_v1';
+
+    const AIRPORT_PRESETS = [
+      { key: 'lgw_n', label: 'Gatwick North', airport: 'Gatwick Airport (LGW) (North Terminal), UK', base: 116, dropFee: 10, extras: 0 },
+      { key: 'lgw_s', label: 'Gatwick South', airport: 'Gatwick Airport (LGW) (South Terminal), UK', base: 116, dropFee: 10, extras: 0 },
+      { key: 'lhr_t5', label: 'Heathrow T5', airport: 'Heathrow Airport (LHR) (Terminal 5), UK', base: 160, dropFee: 7, extras: 0 },
+      { key: 'lhr_t234', label: 'Heathrow T2/T3/T4', airport: 'Heathrow Airport (LHR) (Terminal 2/3/4), UK', base: 160, dropFee: 7, extras: 0 },
+      { key: 'stn', label: 'Stansted', airport: 'Stansted Airport (STN), UK', base: 155, dropFee: 7, extras: 3 },
+      { key: 'ltn', label: 'Luton', airport: 'Luton Airport (LTN), UK', base: 175, dropFee: 7, extras: 3 },
+      { key: 'lcy', label: 'London City', airport: 'London City Airport (LCY), UK', base: 145, dropFee: 0, extras: 3 }
+    ];
+
+    let direction = 'to_airport';
+    let selectedFare = { ...AIRPORT_PRESETS[0] };
+
+    document.getElementById('headerWa').href = `https://wa.me/${FT_BUSINESS_WA}`;
+    document.getElementById('fPickupAt').value = new Date(Date.now() + 24 * 3600e3).toISOString().slice(0, 16);
+
+    function applyDirectionUI({ swapExistingAddresses = false } = {}) {
+      const isPickupFromAirport = direction === 'from_airport';
+      const dirLabel = isPickupFromAirport ? 'Airport → Folkestone' : 'Folkestone → Airport';
+
+      document.querySelectorAll('.dir-btn').forEach(b => b.classList.toggle('active', b.dataset.dir === direction));
+      document.getElementById('pickupExtras').classList.toggle('open', isPickupFromAirport);
+      document.getElementById('fFlight').required = isPickupFromAirport;
+
+      document.getElementById('formTitle').textContent = isPickupFromAirport
+        ? 'Book airport pick-up to Folkestone'
+        : 'Book transfer to airport';
+      document.getElementById('formSub').textContent = isPickupFromAirport
+        ? 'Flight-tracked arrivals pick-up from UK airports to Folkestone & Kent.'
+        : 'Pickup in Folkestone & Kent, fixed fare to UK airports.';
+      document.getElementById('dirBadge').textContent = dirLabel;
+      document.getElementById('sumDir').textContent = dirLabel;
+
+      const pickupInput = document.getElementById('fPickup');
+      const dropoffInput = document.getElementById('fDropoff');
+
+      if (swapExistingAddresses) {
+        const prevPickup = pickupInput.value;
+        pickupInput.value = dropoffInput.value;
+        dropoffInput.value = prevPickup;
+      } else if (isPickupFromAirport) {
+        pickupInput.value = selectedFare.airport;
+        dropoffInput.value = 'Folkestone, CT20';
+      } else {
+        pickupInput.value = 'Folkestone, CT20';
+        dropoffInput.value = selectedFare.airport;
+      }
+
+      const total = Number(selectedFare.base) + Number(selectedFare.dropFee) + Number(selectedFare.extras);
+      document.getElementById('sumBase').textContent = `£${selectedFare.base}`;
+      document.getElementById('sumDrop').textContent = `£${selectedFare.dropFee}`;
+      document.getElementById('sumExtras').textContent = `£${selectedFare.extras}`;
+      document.getElementById('sumTotal').textContent = `£${total}`;
+    }
+
+    function renderPresets() {
+      const bar = document.getElementById('presetBar');
+      bar.innerHTML = AIRPORT_PRESETS.map(p => `
+        <button type="button" class="chip ${p.key === selectedFare.key ? 'active' : ''}" data-key="${p.key}">${p.label}</button>
+      `).join('');
+      bar.querySelectorAll('.chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = AIRPORT_PRESETS.find(x => x.key === btn.dataset.key);
+          if (!found) return;
+          selectedFare = { ...found };
+          renderPresets();
+          applyDirectionUI({ swapExistingAddresses: false });
+        });
+      });
+    }
+
+    document.querySelectorAll('.dir-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (direction === btn.dataset.dir) return;
+        direction = btn.dataset.dir;
+        applyDirectionUI({ swapExistingAddresses: false });
+      });
+    });
+
+    document.getElementById('btnSwapDir').addEventListener('click', () => {
+      direction = direction === 'to_airport' ? 'from_airport' : 'to_airport';
+      applyDirectionUI({ swapExistingAddresses: true });
+    });
+
+    function formatDisplayDate(dtVal) {
+      if (!dtVal) return '';
+      const d = new Date(dtVal);
+      if (isNaN(d.getTime())) return dtVal.replace('T', ' ');
+      return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    async function pushToFirebase(payload) {
+      if (!FT_RTDB_URL) return false;
+      try {
+        const res = await fetch(`${FT_RTDB_URL}/bookings/${encodeURIComponent(payload.id)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...payload, updatedAt: Date.now() })
+        });
+        return res.ok;
+      } catch {
+        return false;
+      }
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', async e => {
+      e.preventDefault();
+
+      const id = 'FT-' + String(Math.floor(10000 + Math.random() * 89999));
+      const pickup = document.getElementById('fPickup').value.trim();
+      const dropoff = document.getElementById('fDropoff').value.trim();
+      const pickupAt = document.getElementById('fPickupAt').value;
+      const flight = document.getElementById('fFlight').value.trim();
+      const meet = document.getElementById('fMeet').value;
+      const pax = Math.min(4, Math.max(1, Number(document.getElementById('fPax').value || 1)));
+      const bags = Math.max(0, Number(document.getElementById('fBags').value || 0));
+      const passenger = document.getElementById('fName').value.trim();
+      const phone = document.getElementById('fPhone').value.trim();
+      const email = document.getElementById('fEmail').value.trim();
+      const note = document.getElementById('fNote').value.trim();
+
+      const baseFare = Number(selectedFare.base || 0);
+      const dropoffFee = Number(selectedFare.dropFee || 0);
+      const extrasFee = Number(selectedFare.extras || 0);
+      const total = baseFare + dropoffFee + extrasFee;
+      const displayDate = formatDisplayDate(pickupAt);
+      const updatedAt = Date.now();
+
+      const dirLabel = direction === 'from_airport' ? 'Airport → Folkestone' : 'Folkestone → Airport';
+      const noteParts = [
+        dirLabel,
+        direction === 'from_airport' ? `Meet: ${meet}` : '',
+        note,
+        email ? `Email: ${email}` : '',
+        'Estate max 4 pax'
+      ].filter(Boolean);
+
+      const operatorJob = {
+        id,
+        status: 'Pending',
+        tab: 'queue',
+        direction,
+        sourceSite: FT_SOURCE_SITE,
+        pickupAt: pickupAt ? new Date(pickupAt).toISOString() : new Date().toISOString(),
+        displayDate,
+        baseFare,
+        dropoffFee,
+        extrasFee,
+        pickup,
+        dropoff,
+        passenger,
+        pax,
+        bags,
+        phone,
+        flight,
+        note: noteParts.join(' · '),
+        updatedAt
+      };
+
+      const webList = JSON.parse(localStorage.getItem(FT_WEB_BOOKINGS_KEY) || '[]');
+      webList.unshift({ ...operatorJob, email, totalFare: total, createdAt: new Date().toISOString() });
+      localStorage.setItem(FT_WEB_BOOKINGS_KEY, JSON.stringify(webList));
+
+      const opList = JSON.parse(localStorage.getItem(FT_OPERATOR_JOBS_KEY) || '[]');
+      opList.unshift(operatorJob);
+      localStorage.setItem(FT_OPERATOR_JOBS_KEY, JSON.stringify(opList));
+
+      const synced = await pushToFirebase(operatorJob);
+
+      const waText = encodeURIComponent(
+        `New Booking ${id} (${dirLabel})\n` +
+        `Passenger: ${passenger} (${pax} pax, ${bags} bags)\n` +
+        `Phone: ${phone}\n` +
+        `Pickup: ${pickup}\n` +
+        `Drop-off: ${dropoff}\n` +
+        `When: ${displayDate}\n` +
+        (flight ? `Flight: ${flight} (${meet})\n` : '') +
+        `Fare: £${total}`
+      );
+
+      const card = document.getElementById('confirmCard');
+      card.classList.add('open');
+      card.innerHTML = `
+        <div><span class="badge">${id}</span> <strong>${dirLabel} — saved${synced ? ' &amp; synced to Firebase' : ' locally'}</strong></div>
+        <p class="sub" style="margin:8px 0 0;color:#0f172a;">
+          ${pickup} → ${dropoff}<br />
+          ${displayDate} · ${pax} pax · ${bags} bags · <strong>£${total}</strong>
+        </p>
+        <div class="confirm-actions">
+          <a class="btn btn-green" target="_blank" rel="noopener" href="https://wa.me/${FT_BUSINESS_WA}?text=${waText}">Send on WhatsApp</a>
+          <button class="btn btn-outline" type="button" id="btnCopyBooking">Copy Booking</button>
+          <button class="btn btn-gold" type="button" id="btnDownloadJson">Download JSON</button>
+          <a class="btn btn-primary" href="operator.html">Open Operator Console</a>
+        </div>
+      `;
+
+      document.getElementById('btnCopyBooking').onclick = () => navigator.clipboard?.writeText(decodeURIComponent(waText));
+      document.getElementById('btnDownloadJson').onclick = () => {
+        const blob = new Blob([JSON.stringify([operatorJob], null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${id}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+    });
+
+    renderPresets();
+    applyDirectionUI({ swapExistingAddresses: false });
+  </script>
+</body>
+</html>
