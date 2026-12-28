@@ -111,6 +111,10 @@
       margin-top: 12px; background: var(--gold-soft); border: 1px solid #f2dc94; color: #713f12;
       border-radius: 10px; padding: 10px 12px; font-size: 12px;
     }
+    .switch-banner {
+      margin-top: 12px; background: #fff; border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; display: grid; gap: 8px;
+    }
 
     .confirm-card { display: none; margin-top: 14px; border: 2px solid var(--ok); background: #f0fdfa; border-radius: var(--radius); padding: 16px; }
     .confirm-card.open { display: block; }
@@ -130,8 +134,9 @@
         </div>
       </div>
       <nav class="nav-links">
+        <a class="nav-btn gold" href="book-transfers.html">⇄ 2-Way / Airport Pick-up</a>
         <a class="nav-btn" href="operator.html">Operator Console</a>
-        <a class="nav-btn gold" id="headerWa" target="_blank" rel="noopener" href="https://wa.me/447700900000">WhatsApp</a>
+        <a class="nav-btn" id="headerWa" target="_blank" rel="noopener" href="https://wa.me/447700900000">WhatsApp</a>
       </nav>
     </div>
   </header>
@@ -206,6 +211,12 @@
         <div class="sum-row"><span>Airport drop-off fee</span><span id="sumDrop">£10</span></div>
         <div class="sum-row"><span>Dartford / extras</span><span id="sumExtras">£0</span></div>
         <div class="sum-total"><span>Total</span><span id="sumTotal">£126</span></div>
+      </div>
+
+      <div class="switch-banner">
+        <strong>Need Airport → Folkestone pick-up?</strong>
+        <span class="sub" style="margin:0;">Switch direction, track flight arrivals and use the ⇄ Swap button.</span>
+        <a class="btn btn-gold" href="book-transfers.html">Open 2-Way Booking</a>
       </div>
 
       <div class="notice">
@@ -310,6 +321,7 @@
         id,
         status: 'Pending',
         tab: 'queue',
+        direction: 'to_airport',
         sourceSite: FT_SOURCE_SITE,
         pickupAt: pickupAt ? new Date(pickupAt).toISOString() : new Date().toISOString(),
         displayDate,
