@@ -1,456 +1,617 @@
-<!doctype html>
-<html lang="en-GB">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Operator Panel — Folkestone Transfers</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FT Operator — Dispatch Console</title>
   <style>
     :root {
-      --bg: #f4f7fb;
-      --surface: #ffffff;
-      --navy: #0f3b6e;
-      --navy-2: #1a569c;
-      --gold: #d4a62a;
-      --gold-hover: #e2b83f;
-      --text: #0f243d;
-      --muted: #52677d;
-      --border: #dce6f2;
-      --ok-bg: #e7f6ec;
-      --ok-text: #165b33;
-      --warn-bg: #fff6df;
-      --warn-text: #7a5400;
-      --bad-bg: #fdecec;
-      --bad-text: #842029;
-      --radius: 12px;
+      --bg: #081124;
+      --surface: #0f1d38;
+      --card: #132547;
+      --card-2: #0c1931;
+      --border: #243b68;
+      --text: #f8fafc;
+      --muted: #9fb0cc;
+      --gold: #f5b800;
+      --gold-text: #111827;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --amber: #d97706;
+      --danger-bg: #26293d;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      min-height: 100vh;
     }
-    header {
-      background: var(--navy);
-      color: #fff;
-      padding: 14px 18px;
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
+      flex-direction: column;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .topbar {
+      padding: 12px 14px;
+      display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      background: #09142a;
+      border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 20;
     }
-    .brand { font-weight: 800; letter-spacing: 0.04em; }
-    .brand small { display: block; color: var(--gold); font-size: 0.72rem; letter-spacing: 0.12em; }
-    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button, .btn {
-      border: 0;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-      background: var(--gold);
-      color: var(--navy);
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--gold); color: var(--gold-text);
+      font-weight: 900; display: grid; place-items: center; font-size: 14px;
     }
-    button:hover { background: var(--gold-hover); }
-    button.secondary { background: var(--navy-2); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
-    button.ghost { background: #eef3f9; color: var(--navy); border: 1px solid var(--border); }
-    button.danger { background: #f8d7da; color: var(--bad-text); }
+    .brand-title { font-weight: 800; font-size: 15px; line-height: 1.1; }
+    .brand-sub { font-size: 10px; letter-spacing: 0.8px; color: var(--muted); text-transform: uppercase; }
+    .pills { display: flex; align-items: center; gap: 6px; }
+    .pill {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .pill.live { color: #86efac; border-color: #166534; }
+    .pill.off { color: #fca5a5; border-color: #7f1d1d; }
+    .pill.gold { color: var(--gold); border-color: rgba(245,184,0,0.45); }
 
-    main { max-width: 1120px; margin: 0 auto; padding: 18px 14px 48px; }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding: 10px 14px; background: #0b1832; border-bottom: 1px solid var(--border);
     }
-    .stat {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
+    .tab {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      border-radius: 10px; padding: 10px 8px; font-weight: 700; font-size: 13px; cursor: pointer;
     }
-    .stat span { font-size: 0.75rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-    .stat strong { display: block; font-size: 1.6rem; color: var(--navy); margin-top: 2px; }
+    .tab.active { background: var(--gold); color: var(--gold-text); border-color: var(--gold); }
 
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 16px;
+    .content { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .io-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .io-bar .pill { background: var(--card-2); }
+    .toast { font-size: 12px; color: #86efac; min-height: 16px; font-weight: 600; }
+
+    .switcher {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
     }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
+    .chip {
+      border: 1px solid var(--border); background: var(--card-2); color: var(--muted);
+      border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
     }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip.active { background: #1d3563; color: #fff; border-color: var(--gold); }
+
+    .job-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .job-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .job-id-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .job-id { font-size: 20px; font-weight: 900; letter-spacing: 0.3px; }
+    .countdown {
+      background: #172b52; color: #93c5fd; font-size: 11px; font-weight: 800;
+      padding: 3px 8px; border-radius: 999px;
+    }
+    .status-pill {
+      background: #3b2f13; color: #fcd34d; border: 1px solid rgba(245,184,0,0.35);
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    }
+    .status-pill.ok { background: #123524; color: #86efac; border-color: #166534; }
+    .status-pill.bad { background: #3b161b; color: #fca5a5; border-color: #7f1d1d; }
+
+    .price-box { text-align: right; }
+    .price-total { font-size: 26px; font-weight: 900; color: var(--gold); line-height: 1; }
+    .price-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      border: 1px solid var(--border); background: #fff; color: #0f172a;
+      border-radius: 11px; padding: 11px 12px; font-weight: 800; font-size: 14px;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-dark { background: var(--card-2); color: var(--text); }
+    .btn-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-amber { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .btn-flight { background: #262b38; border-color: #3b4254; color: #fde68a; width: 100%; }
+
+    .info-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    }
+    .info-label { font-size: 11px; font-weight: 800; letter-spacing: 0.7px; color: var(--gold); text-transform: uppercase; }
+    .info-val { font-size: 15px; font-weight: 700; margin-top: 4px; }
+    .info-flex { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+
+    .footer-actions {
+      position: sticky; bottom: 0; padding: 12px 14px;
+      background: #09142a; border-top: 1px solid var(--border);
+      display: grid; gap: 10px;
+    }
+    .footer-queue { grid-template-columns: 1fr 56px; }
+    .footer-active { grid-template-columns: 1fr 1fr 56px; }
+    .footer-history { grid-template-columns: 1fr 56px; }
+
+    .btn-accept { background: var(--blue); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 900; padding: 14px; cursor: pointer; }
+    .btn-complete { background: var(--green); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 900; padding: 14px; cursor: pointer; }
+    .btn-reject { background: var(--danger-bg); color: #cbd5e1; border: 1px solid var(--border); border-radius: 12px; font-size: 16px; font-weight: 900; cursor: pointer; }
+
+    .drawer { display: none; background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; gap: 8px; flex-direction: column; }
+    .drawer.open { display: flex; }
+    .drawer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     input, select, textarea {
-      padding: 8px 10px;
-      border: 1px solid #c5d4e6;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      background: #fff;
+      width: 100%; padding: 9px 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: #09142a; color: var(--text); font: inherit;
     }
-    .cards { display: grid; gap: 12px; }
-    .booking {
-      border: 1px solid var(--border);
-      border-left: 5px solid var(--navy);
-      border-radius: 10px;
-      padding: 14px;
-      background: #fcfdff;
-    }
-    .booking.paid { border-left-color: #1e7e46; }
-    .booking.pending { border-left-color: var(--gold); }
-    .booking-head {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      text-transform: uppercase;
-    }
-    .badge.pending { background: var(--warn-bg); color: var(--warn-text); }
-    .badge.confirmed, .badge.paid { background: var(--ok-bg); color: var(--ok-text); }
-    .badge.cancelled, .badge.unpaid { background: var(--bad-bg); color: var(--bad-text); }
-    .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 14px; font-size: 0.9rem; }
-    .booking-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .row-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 720px) { .row-grid { grid-template-columns: 1fr; } }
-    .msg { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+    textarea { min-height: 68px; resize: vertical; }
+    label { display: grid; gap: 4px; font-size: 11px; color: var(--muted); font-weight: 700; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">FOLKESTONE TRANSFERS <small>OPERATOR CONSOLE</small></div>
-    <div class="top-actions">
-      <button type="button" class="secondary" id="btn-sound">Sound: ON</button>
-      <button type="button" class="secondary" id="btn-sync">Sync API</button>
-      <button type="button" id="btn-demo">+ Test Booking</button>
-    </div>
-  </header>
-
-  <main>
-    <section class="stats">
-      <div class="stat"><span>Total Bookings</span><strong id="st-total">0</strong></div>
-      <div class="stat"><span>Pending</span><strong id="st-pending">0</strong></div>
-      <div class="stat"><span>Paid (Stripe/Card)</span><strong id="st-paid">0</strong></div>
-      <div class="stat"><span>Est. Revenue</span><strong id="st-revenue">£0</strong></div>
-    </section>
-
-    <section class="panel">
-      <div class="toolbar">
-        <div class="filters">
-          <select id="filter-status">
-            <option value="all">All statuses</option>
-            <option value="pending">Pending</option>
-            <option value="confirmed">Confirmed</option>
-            <option value="completed">Completed</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-          <select id="filter-payment">
-            <option value="all">All payments</option>
-            <option value="paid">Paid</option>
-            <option value="unpaid">Unpaid</option>
-            <option value="refunded">Refunded</option>
-          </select>
-          <input id="search-box" placeholder="Search ref, name, phone, route...">
-        </div>
-        <div class="filters">
-          <button type="button" class="ghost" id="btn-export">Export JSON</button>
-          <button type="button" class="danger" id="btn-clear">Clear Local</button>
-        </div>
-      </div>
-
-      <div id="bookings-list" class="cards"></div>
-      <p class="msg" id="sync-status">Mode: Local storage + optional API sync.</p>
-    </section>
-
-    <section class="panel">
-      <h3 style="margin-top:0;">Import Booking JSON / Paste from WhatsApp or Webhook</h3>
-      <textarea id="import-json" rows="4" style="width:100%;" placeholder='{"booking_id":"FT-ABC123","route":"Folkestone -> Gatwick","fare":120,"date":"2026-12-30","time":"06:00","name":"John Doe","phone":"+447700900000","address":"Folkestone","status":"pending","payment_status":"unpaid"}'></textarea>
-      <div class="booking-actions">
-        <button type="button" id="btn-import">Import Booking</button>
-      </div>
-    </section>
-
-    <section class="panel">
-      <h3 style="margin-top:0;">API &amp; Payment Sync Settings</h3>
-      <div class="row-grid">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">FT</div>
         <div>
-          <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;">Bookings Endpoint (GET/POST)</label>
-          <input id="cfg-endpoint" style="width:100%;" placeholder="https://your-backend.example/api/bookings">
-        </div>
-        <div>
-          <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;">API Key / Bearer Token (optional)</label>
-          <input id="cfg-token" style="width:100%;" placeholder="optional token">
+          <div class="brand-title">FT Operator</div>
+          <div class="brand-sub">Web Dispatch Console</div>
         </div>
       </div>
-      <div class="booking-actions">
-        <button type="button" id="btn-save-cfg">Save Config</button>
+      <div class="pills">
+        <button class="pill gold" id="btnDuty">On</button>
+        <button class="pill" id="btnRefresh" title="Refresh">↻</button>
+        <span class="pill live" id="liveBadge">Live</span>
+        <a class="pill" href="index.html">Client</a>
       </div>
-    </section>
-  </main>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="active" id="tabActive">Active Job</button>
+      <button class="tab" data-tab="queue" id="tabQueue">Queue (0)</button>
+      <button class="tab" data-tab="history" id="tabHistory">History (0)</button>
+    </nav>
+
+    <main class="content">
+      <div class="io-bar">
+        <button class="pill" id="btnNew">+ New Job</button>
+        <button class="pill" id="btnExport">Export JSON</button>
+        <label class="pill" style="cursor:pointer;">Import JSON <input type="file" id="fileImport" accept="application/json" hidden /></label>
+        <button class="pill" id="btnToggleEdit">Job Info / Edit</button>
+        <button class="pill" id="btnReset">Reset Demo</button>
+      </div>
+      <div class="toast" id="toast"></div>
+
+      <div class="switcher" id="jobSwitcher"></div>
+      <section class="drawer" id="editDrawer"></section>
+      <section id="viewContainer"></section>
+    </main>
+
+    <footer class="footer-actions footer-queue" id="footerBar"></footer>
+  </div>
 
   <script>
-    const STORAGE_KEY = "ft_operator_bookings_v1";
-    const CFG_KEY = "ft_operator_cfg_v1";
-    let soundEnabled = true;
-    let lastKnownIds = new Set();
+    const KEY = 'ft_operator_jobs_v1';
+    const DUTY_KEY = 'ft_operator_duty_v1';
 
-    const defaultCfg = { endpoint: "", token: "" };
-
-    function loadCfg() {
-      try { return { ...defaultCfg, ...JSON.parse(localStorage.getItem(CFG_KEY) || "{}") }; }
-      catch { return { ...defaultCfg }; }
-    }
-
-    function saveCfg(cfg) {
-      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
-    }
-
-    function loadBookings() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-      catch { return []; }
-    }
-
-    function saveBookings(list) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    }
-
-    function beep() {
-      if (!soundEnabled) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.value = 880;
-        gain.gain.value = 0.08;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 220);
-      } catch {}
-    }
-
-    function upsertBookings(incoming) {
-      const arr = Array.isArray(incoming) ? incoming : [incoming];
-      const current = loadBookings();
-      const map = new Map(current.map(b => [b.booking_id, b]));
-      let hasNew = false;
-
-      for (const b of arr) {
-        if (!b || !b.booking_id) continue;
-        if (!lastKnownIds.has(b.booking_id) && !map.has(b.booking_id)) {
-          hasNew = true;
-        }
-        map.set(b.booking_id, {
-          status: "pending",
-          payment_status: "unpaid",
-          source: "folkestonetransfers.com",
-          ...map.get(b.booking_id),
-          ...b
-        });
+    const SEED = [
+      {
+        id: 'FT-86237',
+        status: 'Pending',
+        tab: 'queue',
+        pickupAt: new Date(Date.now() + 59.9 * 3600e3).toISOString(),
+        displayDate: '31 Dec, 10:28',
+        baseFare: 116,
+        dropoffFee: 10,
+        extrasFee: 0,
+        pickup: '1,13 Grimston Avenue, Folkestone, CT20 2QE, UK',
+        dropoff: 'Gatwick Airport (LGW) (North Terminal), UK',
+        passenger: 'Nick Marck',
+        pax: 2,
+        bags: 2,
+        phone: '+447700900777',
+        flight: 'BA2612',
+        note: 'Estate car (max 4 pax). Advance booking verified.'
+      },
+      {
+        id: 'FT-86240',
+        status: 'Accepted',
+        tab: 'active',
+        pickupAt: new Date(Date.now() + 3.2 * 3600e3).toISOString(),
+        displayDate: 'Today, 01:45',
+        baseFare: 160,
+        dropoffFee: 0,
+        extrasFee: 0,
+        pickup: 'Folkestone Harbour, CT20 1QH, UK',
+        dropoff: 'Heathrow Airport (LHR) (Terminal 5), UK',
+        passenger: 'Sarah Jenkins',
+        pax: 3,
+        bags: 3,
+        phone: '+447700900888',
+        flight: 'VS401',
+        note: 'Meet & greet arrivals.'
       }
+    ];
 
-      const merged = Array.from(map.values()).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
-      saveBookings(merged);
-      lastKnownIds = new Set(merged.map(b => b.booking_id));
-      if (hasNew) beep();
+    let jobs = loadJobs();
+    let dutyOn = localStorage.getItem(DUTY_KEY) !== 'off';
+    let currentTab = 'active';
+    let selectedId = null;
+
+    function loadJobs() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) { localStorage.setItem(KEY, JSON.stringify(SEED)); return structuredClone(SEED); }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : structuredClone(SEED);
+      } catch { return structuredClone(SEED); }
+    }
+
+    function saveJobs(msg = '') {
+      localStorage.setItem(KEY, JSON.stringify(jobs));
+      if (msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        clearTimeout(saveJobs._t);
+        saveJobs._t = setTimeout(() => { t.textContent = ''; }, 2400);
+      }
       render();
     }
 
-    function setStatus(id, status) {
-      const list = loadBookings().map(b => b.booking_id === id ? { ...b, status } : b);
-      saveBookings(list);
-      render();
+    function formatCountdown(iso) {
+      const diffMs = new Date(iso).getTime() - Date.now();
+      if (!Number.isFinite(diffMs)) return 'SCHEDULED';
+      if (diffMs <= 0) return 'DUE NOW';
+      const h = Math.floor(diffMs / 3600e3);
+      const m = Math.floor((diffMs % 3600e3) / 60e3);
+      return `IN ${h}h ${m}m`;
     }
 
-    function setPayment(id, payment_status) {
-      const list = loadBookings().map(b => b.booking_id === id ? { ...b, payment_status } : b);
-      saveBookings(list);
-      render();
+    function flightLink(job) {
+      const drop = String(job.dropoff || '').toLowerCase();
+      const pick = String(job.pickup || '').toLowerCase();
+      const text = `${drop} ${pick}`;
+      if (text.includes('gatwick') || text.includes('lgw')) return { label: 'Track Flight (Gatwick)', url: 'https://www.gatwickairport.com/flights.html' };
+      if (text.includes('heathrow') || text.includes('lhr')) return { label: 'Track Flight (Heathrow)', url: 'https://www.heathrow.com/arrivals' };
+      if (text.includes('stansted') || text.includes('stn')) return { label: 'Track Flight (Stansted)', url: 'https://www.stanstedairport.com/flight-information/' };
+      if (text.includes('luton') || text.includes('ltn')) return { label: 'Track Flight (Luton)', url: 'https://www.london-luton.co.uk/flights' };
+      if (text.includes('city') || text.includes('lcy')) return { label: 'Track Flight (London City)', url: 'https://www.londoncityairport.com/flights' };
+      return { label: 'Track Flight', url: 'https://www.flightradar24.com/' };
     }
 
-    function removeBooking(id) {
-      const list = loadBookings().filter(b => b.booking_id !== id);
-      saveBookings(list);
-      render();
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function tabJobs() {
+      return jobs.filter(j => j.tab === currentTab);
+    }
+
+    function currentJob() {
+      const list = tabJobs();
+      if (!list.length) return null;
+      if (!list.some(j => j.id === selectedId)) selectedId = list[0].id;
+      return list.find(j => j.id === selectedId) || list[0];
+    }
+
+    function renderDuty() {
+      const btn = document.getElementById('btnDuty');
+      const badge = document.getElementById('liveBadge');
+      btn.textContent = dutyOn ? 'On' : 'Off';
+      badge.textContent = dutyOn ? 'Live' : 'Paused';
+      badge.className = `pill ${dutyOn ? 'live' : 'off'}`;
+    }
+
+    function renderSwitcher() {
+      const list = tabJobs();
+      const sw = document.getElementById('jobSwitcher');
+      if (list.length <= 1) { sw.innerHTML = ''; return; }
+      const active = currentJob();
+      sw.innerHTML = list.map(j => `
+        <button class="chip ${active && j.id === active.id ? 'active' : ''}" data-id="${esc(j.id)}">
+          ${esc(j.id)} · ${esc(j.status)}
+        </button>
+      `).join('');
+      sw.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+        selectedId = c.dataset.id;
+        document.getElementById('editDrawer').classList.remove('open');
+        render();
+      }));
+    }
+
+    function renderFooter(job) {
+      const footer = document.getElementById('footerBar');
+      if (!job) { footer.style.display = 'none'; return; }
+      footer.style.display = 'grid';
+
+      if (currentTab === 'queue') {
+        footer.className = 'footer-actions footer-queue';
+        footer.innerHTML = `
+          <button class="btn-accept" id="btnAccept">✓ ACCEPT JOB</button>
+          <button class="btn-reject" id="btnReject" title="Decline">✕</button>
+        `;
+        document.getElementById('btnAccept').onclick = () => {
+          job.tab = 'active';
+          job.status = 'Accepted';
+          currentTab = 'active';
+          selectedId = job.id;
+          saveJobs(`${job.id} accepted → Active Job`);
+        };
+        document.getElementById('btnReject').onclick = () => {
+          job.tab = 'history';
+          job.status = 'Declined';
+          saveJobs(`${job.id} declined → History`);
+        };
+      } else if (currentTab === 'active') {
+        footer.className = 'footer-actions footer-active';
+        const nextLabel = job.status === 'Accepted' ? '→ EN ROUTE' : job.status === 'En Route' ? '✓ ARRIVED' : '✓ COMPLETE JOB';
+        footer.innerHTML = `
+          <button class="btn-accept" id="btnProgress">${nextLabel}</button>
+          <button class="btn-complete" id="btnComplete">✓ COMPLETE</button>
+          <button class="btn-reject" id="btnRelease" title="Move to Queue">↩</button>
+        `;
+        document.getElementById('btnProgress').onclick = () => {
+          if (job.status === 'Accepted') {
+            job.status = 'En Route';
+            saveJobs(`${job.id} marked En Route`);
+          } else if (job.status === 'En Route') {
+            job.status = 'Arrived';
+            saveJobs(`${job.id} marked Arrived`);
+          } else {
+            job.tab = 'history';
+            job.status = 'Completed';
+            saveJobs(`${job.id} completed → History`);
+          }
+        };
+        document.getElementById('btnComplete').onclick = () => {
+          job.tab = 'history';
+          job.status = 'Completed';
+          saveJobs(`${job.id} completed → History`);
+        };
+        document.getElementById('btnRelease').onclick = () => {
+          job.tab = 'queue';
+          job.status = 'Pending';
+          saveJobs(`${job.id} returned to Queue`);
+        };
+      } else {
+        footer.className = 'footer-actions footer-history';
+        footer.innerHTML = `
+          <button class="btn-accept" id="btnRequeue">↩ MOVE TO QUEUE</button>
+          <button class="btn-reject" id="btnDelete" title="Delete">🗑</button>
+        `;
+        document.getElementById('btnRequeue').onclick = () => {
+          job.tab = 'queue';
+          job.status = 'Pending';
+          currentTab = 'queue';
+          selectedId = job.id;
+          saveJobs(`${job.id} moved to Queue`);
+        };
+        document.getElementById('btnDelete').onclick = () => {
+          if (!confirm(`Delete ${job.id}?`)) return;
+          jobs = jobs.filter(x => x.id !== job.id);
+          saveJobs(`${job.id} deleted`);
+        };
+      }
     }
 
     function render() {
-      const list = loadBookings();
-      const fStatus = document.getElementById("filter-status").value;
-      const fPay = document.getElementById("filter-payment").value;
-      const q = document.getElementById("search-box").value.trim().toLowerCase();
+      renderDuty();
+      const aCount = jobs.filter(j => j.tab === 'active').length;
+      const qCount = jobs.filter(j => j.tab === 'queue').length;
+      const hCount = jobs.filter(j => j.tab === 'history').length;
+      document.getElementById('tabActive').textContent = aCount > 1 ? `Active Job (${aCount})` : 'Active Job';
+      document.getElementById('tabQueue').textContent = `Queue (${qCount})`;
+      document.getElementById('tabHistory').textContent = `History (${hCount})`;
 
-      const total = list.length;
-      const pending = list.filter(b => b.status === "pending").length;
-      const paidList = list.filter(b => b.payment_status === "paid");
-      const revenue = paidList.reduce((sum, b) => sum + Number(b.fare || 0), 0);
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === currentTab));
+      renderSwitcher();
 
-      document.getElementById("st-total").textContent = total;
-      document.getElementById("st-pending").textContent = pending;
-      document.getElementById("st-paid").textContent = paidList.length;
-      document.getElementById("st-revenue").textContent = "£" + revenue.toFixed(0);
+      const job = currentJob();
+      const container = document.getElementById('viewContainer');
 
-      const filtered = list.filter(b => {
-        if (fStatus !== "all" && b.status !== fStatus) return false;
-        if (fPay !== "all" && b.payment_status !== fPay) return false;
-        if (q) {
-          const hay = JSON.stringify(b).toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      const container = document.getElementById("bookings-list");
-      if (!filtered.length) {
-        container.innerHTML = '<p class="msg">No bookings match the current filter.</p>';
+      if (!job) {
+        container.innerHTML = `<div class="job-card"><div class="info-val">No jobs in ${currentTab}.</div></div>`;
+        document.getElementById('editDrawer').classList.remove('open');
+        renderFooter(null);
         return;
       }
 
-      container.innerHTML = filtered.map(b => `
-        <article class="booking ${b.payment_status === "paid" ? "paid" : b.status === "pending" ? "pending" : ""}">
-          <div class="booking-head">
+      const base = Number(job.baseFare || 0);
+      const drop = Number(job.dropoffFee || 0);
+      const extras = Number(job.extrasFee || 0);
+      const total = base + drop + extras;
+      const cleanPhone = String(job.phone || '').replace(/[^\d]/g, '');
+      const smsArrived = encodeURIComponent(`Folkestone Transfers: Your driver has arrived for ${job.id}.`);
+      const waBody = encodeURIComponent(`Folkestone Transfers (${job.id}) - ${job.pickup} to ${job.dropoff}. Total £${total}.`);
+      const fl = flightLink(job);
+      const statusCls = job.status === 'Completed' ? 'ok' : (job.status === 'Declined' ? 'bad' : '');
+
+      container.innerHTML = `
+        <article class="job-card">
+          <div class="job-top">
             <div>
-              <strong>${b.booking_id}</strong> · <span>${b.route || "-"}</span> · <strong>£${Number(b.fare || 0).toFixed(2)}</strong>
+              <div class="job-id-row">
+                <span class="job-id">${esc(job.id)}</span>
+                <span class="countdown">${esc(formatCountdown(job.pickupAt))}</span>
+              </div>
+              <div class="price-sub">${esc(job.displayDate || '')}${job.flight ? ` · Flight ${esc(job.flight)}` : ''}</div>
             </div>
-            <div>
-              <span class="badge ${b.status}">${b.status}</span>
-              <span class="badge ${b.payment_status}">${b.payment_status}</span>
+            <div class="price-box">
+              <span class="status-pill ${statusCls}">${esc(job.status)}</span>
+              <div class="price-total">£${total}</div>
+              <div class="price-sub">Base £${base} · Drop-off £${drop}${extras ? ` · Extras £${extras}` : ''}</div>
             </div>
           </div>
-          <div class="meta">
-            <div><strong>When:</strong> ${b.date || "-"} ${b.time || ""}</div>
-            <div><strong>Passenger:</strong> ${b.name || "-"} (${b.phone || "-"})</div>
-            <div><strong>Address:</strong> ${b.address || "-"}</div>
-            <div><strong>Pax / Bags:</strong> ${b.passengers || 1} / ${b.bags || 0}${b.flight ? ` · Flight: ${b.flight}` : ""}</div>
+
+          <div class="row-2">
+            <button class="btn" id="btnJobInfo">ⓘ Job Info</button>
+            <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(job.pickup)}&destination=${encodeURIComponent(job.dropoff)}">🗺 Nav Map</a>
           </div>
-          ${b.notes ? `<div class="msg"><strong>Notes:</strong> ${b.notes}</div>` : ""}
-          <div class="booking-actions">
-            <button type="button" onclick="setStatus('${b.booking_id}','confirmed')">Confirm</button>
-            <button type="button" class="ghost" onclick="setStatus('${b.booking_id}','completed')">Complete</button>
-            <button type="button" class="ghost" onclick="setPayment('${b.booking_id}','paid')">Mark Paid</button>
-            <button type="button" class="danger" onclick="setStatus('${b.booking_id}','cancelled')">Cancel</button>
-            <button type="button" class="ghost" onclick="removeBooking('${b.booking_id}')">Delete</button>
+
+          <div class="info-box">
+            <div class="info-label">Pickup</div>
+            <div class="info-val">${esc(job.pickup)}</div>
           </div>
+
+          <div class="info-box">
+            <div class="info-label">Drop-off</div>
+            <div class="info-val">${esc(job.dropoff)}</div>
+          </div>
+
+          <div class="info-box">
+            <div class="info-flex">
+              <span class="info-label">Passenger</span>
+              <span class="price-sub" style="margin:0;color:#e2e8f0;font-weight:700;">${Number(job.pax || 1)} pax · ${Number(job.bags || 0)} bags</span>
+            </div>
+            <div class="info-val">${esc(job.passenger)}</div>
+          </div>
+
+          <div class="row-2">
+            <a class="btn btn-dark" href="tel:${esc(job.phone || '')}">📞 Call</a>
+            <a class="btn btn-green" target="_blank" rel="noopener" href="https://wa.me/${cleanPhone}?text=${waBody}">💬 Whatsapp</a>
+            <a class="btn btn-blue" href="sms:${esc(job.phone || '')}?body=${smsArrived}">✉ SMS Arrived</a>
+            <button class="btn btn-dark" id="btnCopyMsg">📋 Copy Msg</button>
+          </div>
+
+          <a class="btn btn-flight" target="_blank" rel="noopener" href="${esc(fl.url)}">✈ ${esc(fl.label)}</a>
         </article>
-      `).join("");
+      `;
+
+      document.getElementById('btnJobInfo').onclick = () => openDrawer(job);
+      document.getElementById('btnCopyMsg').onclick = () => {
+        const text = `${job.id} | ${job.passenger} | ${job.pickup} -> ${job.dropoff} | £${total}`;
+        navigator.clipboard?.writeText(text);
+        saveJobs('Copied job summary');
+      };
+
+      renderFooter(job);
     }
 
-    async function syncApi() {
-      const cfg = loadCfg();
-      const statusEl = document.getElementById("sync-status");
-      if (!cfg.endpoint) {
-        statusEl.textContent = "No API endpoint configured. Showing local bookings.";
-        return;
-      }
-      statusEl.textContent = "Syncing...";
-      try {
-        const headers = {};
-        if (cfg.token) headers.Authorization = "Bearer " + cfg.token;
-        const res = await fetch(cfg.endpoint, { headers });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        const items = Array.isArray(data) ? data : (data.bookings || []);
-        upsertBookings(items);
-        statusEl.textContent = "Synced at " + new Date().toLocaleTimeString();
-      } catch (err) {
-        statusEl.textContent = "Sync failed: " + err.message;
-      }
+    function openDrawer(job) {
+      const d = document.getElementById('editDrawer');
+      d.classList.add('open');
+      d.innerHTML = `
+        <div class="drawer-grid">
+          <label>Job ID <input id="eId" value="${esc(job.id)}" /></label>
+          <label>Status
+            <select id="eStatus">
+              ${['Pending','Accepted','En Route','Arrived','Completed','Declined'].map(s =>
+                `<option value="${s}" ${job.status === s ? 'selected' : ''}>${s}</option>`
+              ).join('')}
+            </select>
+          </label>
+          <label>Passenger <input id="ePassenger" value="${esc(job.passenger)}" /></label>
+          <label>Phone <input id="ePhone" value="${esc(job.phone)}" /></label>
+          <label>Date label <input id="eDate" value="${esc(job.displayDate || '')}" /></label>
+          <label>Flight <input id="eFlight" value="${esc(job.flight || '')}" /></label>
+        </div>
+        <label>Pickup <input id="ePickup" value="${esc(job.pickup)}" /></label>
+        <label>Drop-off <input id="eDropoff" value="${esc(job.dropoff)}" /></label>
+        <div class="drawer-grid">
+          <label>Base £ <input id="eBase" type="number" value="${Number(job.baseFare || 0)}" /></label>
+          <label>Drop-off £ <input id="eDrop" type="number" value="${Number(job.dropoffFee || 0)}" /></label>
+          <label>Extras / Dartford £ <input id="eExtras" type="number" value="${Number(job.extrasFee || 0)}" /></label>
+          <label>Pax (Estate max 4) <input id="ePax" type="number" min="1" max="4" value="${Number(job.pax || 1)}" /></label>
+        </div>
+        <label>Bags <input id="eBags" type="number" min="0" value="${Number(job.bags || 0)}" /></label>
+        <label>Notes <textarea id="eNote">${esc(job.note || '')}</textarea></label>
+        <button class="btn-accept" id="btnSaveDrawer">Save Job</button>
+      `;
+      document.getElementById('btnSaveDrawer').onclick = () => {
+        job.id = document.getElementById('eId').value.trim() || job.id;
+        job.status = document.getElementById('eStatus').value;
+        job.passenger = document.getElementById('ePassenger').value.trim();
+        job.phone = document.getElementById('ePhone').value.trim();
+        job.displayDate = document.getElementById('eDate').value.trim();
+        job.flight = document.getElementById('eFlight').value.trim();
+        job.pickup = document.getElementById('ePickup').value.trim();
+        job.dropoff = document.getElementById('eDropoff').value.trim();
+        job.baseFare = Number(document.getElementById('eBase').value || 0);
+        job.dropoffFee = Number(document.getElementById('eDrop').value || 0);
+        job.extrasFee = Number(document.getElementById('eExtras').value || 0);
+        job.pax = Math.min(4, Math.max(1, Number(document.getElementById('ePax').value || 1)));
+        job.bags = Math.max(0, Number(document.getElementById('eBags').value || 0));
+        job.note = document.getElementById('eNote').value;
+        selectedId = job.id;
+        d.classList.remove('open');
+        saveJobs('Job updated');
+      };
     }
 
-    document.getElementById("btn-sound").addEventListener("click", (e) => {
-      soundEnabled = !soundEnabled;
-      e.target.textContent = "Sound: " + (soundEnabled ? "ON" : "OFF");
+    document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+      currentTab = t.dataset.tab;
+      selectedId = null;
+      document.getElementById('editDrawer').classList.remove('open');
+      render();
+    }));
+
+    document.getElementById('btnDuty').addEventListener('click', () => {
+      dutyOn = !dutyOn;
+      localStorage.setItem(DUTY_KEY, dutyOn ? 'on' : 'off');
+      renderDuty();
     });
-    document.getElementById("btn-sync").addEventListener("click", syncApi);
-    document.getElementById("btn-demo").addEventListener("click", () => {
-      const id = "FT-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-      upsertBookings({
-        booking_id: id,
-        source: "folkestonetransfers.com",
-        route: "Folkestone -> Gatwick",
-        fare: 120,
-        date: new Date().toISOString().slice(0, 10),
-        time: "06:30",
-        name: "Test Passenger",
-        phone: "+447402155521",
-        address: "Sandgate Rd, Folkestone",
-        passengers: 2,
-        bags: 2,
-        status: "pending",
-        payment_status: "unpaid"
+
+    document.getElementById('btnToggleEdit').addEventListener('click', () => {
+      const d = document.getElementById('editDrawer');
+      if (d.classList.contains('open')) { d.classList.remove('open'); return; }
+      const job = currentJob();
+      if (job) openDrawer(job);
+    });
+
+    document.getElementById('btnNew').addEventListener('click', () => {
+      const id = 'FT-' + String(Math.floor(10000 + Math.random() * 89999));
+      jobs.unshift({
+        id, status: 'Pending', tab: 'queue',
+        pickupAt: new Date(Date.now() + 24 * 3600e3).toISOString(),
+        displayDate: 'Tomorrow, 09:00', baseFare: 110, dropoffFee: 7, extrasFee: 0,
+        pickup: 'Folkestone, UK', dropoff: 'Gatwick Airport (LGW) (North Terminal), UK',
+        passenger: 'New Passenger', pax: 2, bags: 2, phone: '', flight: '', note: ''
       });
+      currentTab = 'queue';
+      selectedId = id;
+      saveJobs(`Added ${id}`);
     });
-    document.getElementById("btn-import").addEventListener("click", () => {
-      const raw = document.getElementById("import-json").value.trim();
-      if (!raw) return;
-      try {
-        upsertBookings(JSON.parse(raw));
-        document.getElementById("import-json").value = "";
-      } catch {
-        alert("Invalid JSON.");
-      }
-    });
-    document.getElementById("btn-export").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(loadBookings(), null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "bookings-export.json";
+
+    document.getElementById('btnExport').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(jobs, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ft-operator-jobs-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      URL.revokeObjectURL(url);
-    });
-    document.getElementById("btn-clear").addEventListener("click", () => {
-      if (confirm("Clear all local bookings?")) {
-        saveBookings([]);
-        lastKnownIds.clear();
-        render();
-      }
-    });
-    document.getElementById("btn-save-cfg").addEventListener("click", () => {
-      saveCfg({
-        endpoint: document.getElementById("cfg-endpoint").value.trim(),
-        token: document.getElementById("cfg-token").value.trim()
-      });
-      document.getElementById("sync-status").textContent = "API config saved.";
     });
 
-    ["filter-status", "filter-payment", "search-box"].forEach(id => {
-      document.getElementById(id).addEventListener("input", render);
-      document.getElementById(id).addEventListener("change", render);
+    document.getElementById('fileImport').addEventListener('change', async e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        if (!Array.isArray(data)) throw new Error();
+        jobs = data;
+        selectedId = null;
+        saveJobs('Imported JSON');
+      } catch { saveJobs('Invalid JSON'); }
+      e.target.value = '';
     });
 
-    const initialCfg = loadCfg();
-    document.getElementById("cfg-endpoint").value = initialCfg.endpoint;
-    document.getElementById("cfg-token").value = initialCfg.token;
-    lastKnownIds = new Set(loadBookings().map(b => b.booking_id));
+    document.getElementById('btnReset').addEventListener('click', () => {
+      if (!confirm('Reset demo jobs?')) return;
+      jobs = structuredClone(SEED);
+      selectedId = null;
+      saveJobs('Demo reset');
+    });
+
+    document.getElementById('btnRefresh').addEventListener('click', () => render());
     render();
-    if (initialCfg.endpoint) {
-      syncApi();
-      setInterval(syncApi, 30000);
-    }
   </script>
 </body>
 </html>
