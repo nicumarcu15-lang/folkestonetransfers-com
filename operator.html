@@ -58,7 +58,7 @@
     }
     .brand-title { font-weight: 800; font-size: 15px; line-height: 1.1; }
     .brand-sub { font-size: 10px; letter-spacing: 0.8px; color: var(--muted); text-transform: uppercase; }
-    .pills { display: flex; align-items: center; gap: 6px; }
+    .pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .pill {
       background: var(--card); border: 1px solid var(--border); color: var(--text);
       border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
@@ -97,7 +97,7 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
       padding: 16px; display: flex; flex-direction: column; gap: 12px;
     }
-    .job-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .job-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
     .job-id-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .job-id { font-size: 20px; font-weight: 900; letter-spacing: 0.3px; }
     .countdown {
@@ -105,6 +105,8 @@
       padding: 3px 8px; border-radius: 999px;
     }
     .status-pill {
+      display: inline-block;
+      margin-bottom: 6px;
       background: #3b2f13; color: #fcd34d; border: 1px solid rgba(245,184,0,0.35);
       font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
     }
@@ -124,7 +126,6 @@
     .btn-dark { background: var(--card-2); color: var(--text); }
     .btn-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
     .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
-    .btn-amber { background: var(--amber); border-color: var(--amber); color: #fff; }
     .btn-flight { background: #262b38; border-color: #3b4254; color: #fde68a; width: 100%; }
 
     .info-box {
@@ -143,8 +144,8 @@
     .footer-active { grid-template-columns: 1fr 1fr 56px; }
     .footer-history { grid-template-columns: 1fr 56px; }
 
-    .btn-accept { background: var(--blue); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 900; padding: 14px; cursor: pointer; }
-    .btn-complete { background: var(--green); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 900; padding: 14px; cursor: pointer; }
+    .btn-accept { background: var(--blue); color: #fff; border: none; border-radius: 12px; font-size: 14px; font-weight: 900; padding: 14px; cursor: pointer; }
+    .btn-complete { background: var(--green); color: #fff; border: none; border-radius: 12px; font-size: 14px; font-weight: 900; padding: 14px; cursor: pointer; }
     .btn-reject { background: var(--danger-bg); color: #cbd5e1; border: 1px solid var(--border); border-radius: 12px; font-size: 16px; font-weight: 900; cursor: pointer; }
 
     .drawer { display: none; background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; gap: 8px; flex-direction: column; }
@@ -203,12 +204,15 @@
   <script>
     const KEY = 'ft_operator_jobs_v1';
     const DUTY_KEY = 'ft_operator_duty_v1';
+    const FT_RTDB_URL = 'https://fat-booking-manager-default-rtdb.europe-west1.firebasedatabase.app';
+    const FT_POLL_MS = 8000;
 
     const SEED = [
       {
         id: 'FT-86237',
         status: 'Pending',
         tab: 'queue',
+        sourceSite: 'folkestonetransfers.com',
         pickupAt: new Date(Date.now() + 59.9 * 3600e3).toISOString(),
         displayDate: '31 Dec, 10:28',
         baseFare: 116,
@@ -221,12 +225,14 @@
         bags: 2,
         phone: '+447700900777',
         flight: 'BA2612',
-        note: 'Estate car (max 4 pax). Advance booking verified.'
+        note: 'Estate car (max 4 pax). Advance booking verified.',
+        updatedAt: Date.now()
       },
       {
         id: 'FT-86240',
         status: 'Accepted',
         tab: 'active',
+        sourceSite: 'folkestonetransfers.com',
         pickupAt: new Date(Date.now() + 3.2 * 3600e3).toISOString(),
         displayDate: 'Today, 01:45',
         baseFare: 160,
@@ -239,7 +245,8 @@
         bags: 3,
         phone: '+447700900888',
         flight: 'VS401',
-        note: 'Meet & greet arrivals.'
+        note: 'Meet & greet arrivals.',
+        updatedAt: Date.now()
       }
     ];
 
@@ -247,6 +254,8 @@
     let dutyOn = localStorage.getItem(DUTY_KEY) !== 'off';
     let currentTab = 'active';
     let selectedId = null;
+    const seenPendingIds = new Set(jobs.filter(j => j.status === 'Pending').map(j => j.id));
+    let alertAudioCtx = null;
 
     function loadJobs() {
       try {
@@ -257,14 +266,21 @@
       } catch { return structuredClone(SEED); }
     }
 
-    function saveJobs(msg = '') {
+    function showToast(msg) {
+      if (!msg) return;
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { t.textContent = ''; }, 2400);
+    }
+
+    function saveJobs(msg = '', syncJob = null) {
       localStorage.setItem(KEY, JSON.stringify(jobs));
-      if (msg) {
-        const t = document.getElementById('toast');
-        t.textContent = msg;
-        clearTimeout(saveJobs._t);
-        saveJobs._t = setTimeout(() => { t.textContent = ''; }, 2400);
+      if (syncJob && syncJob.id) {
+        syncJob.updatedAt = Date.now();
+        pushJobToFirebase(syncJob);
       }
+      showToast(msg);
       render();
     }
 
@@ -278,9 +294,7 @@
     }
 
     function flightLink(job) {
-      const drop = String(job.dropoff || '').toLowerCase();
-      const pick = String(job.pickup || '').toLowerCase();
-      const text = `${drop} ${pick}`;
+      const text = `${job.dropoff || ''} ${job.pickup || ''}`.toLowerCase();
       if (text.includes('gatwick') || text.includes('lgw')) return { label: 'Track Flight (Gatwick)', url: 'https://www.gatwickairport.com/flights.html' };
       if (text.includes('heathrow') || text.includes('lhr')) return { label: 'Track Flight (Heathrow)', url: 'https://www.heathrow.com/arrivals' };
       if (text.includes('stansted') || text.includes('stn')) return { label: 'Track Flight (Stansted)', url: 'https://www.stanstedairport.com/flight-information/' };
@@ -293,9 +307,7 @@
       return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-    function tabJobs() {
-      return jobs.filter(j => j.tab === currentTab);
-    }
+    function tabJobs() { return jobs.filter(j => j.tab === currentTab); }
 
     function currentJob() {
       const list = tabJobs();
@@ -345,12 +357,12 @@
           job.status = 'Accepted';
           currentTab = 'active';
           selectedId = job.id;
-          saveJobs(`${job.id} accepted → Active Job`);
+          saveJobs(`${job.id} accepted → Active Job`, job);
         };
         document.getElementById('btnReject').onclick = () => {
           job.tab = 'history';
           job.status = 'Declined';
-          saveJobs(`${job.id} declined → History`);
+          saveJobs(`${job.id} declined → History`, job);
         };
       } else if (currentTab === 'active') {
         footer.className = 'footer-actions footer-active';
@@ -363,25 +375,25 @@
         document.getElementById('btnProgress').onclick = () => {
           if (job.status === 'Accepted') {
             job.status = 'En Route';
-            saveJobs(`${job.id} marked En Route`);
+            saveJobs(`${job.id} marked En Route`, job);
           } else if (job.status === 'En Route') {
             job.status = 'Arrived';
-            saveJobs(`${job.id} marked Arrived`);
+            saveJobs(`${job.id} marked Arrived`, job);
           } else {
             job.tab = 'history';
             job.status = 'Completed';
-            saveJobs(`${job.id} completed → History`);
+            saveJobs(`${job.id} completed → History`, job);
           }
         };
         document.getElementById('btnComplete').onclick = () => {
           job.tab = 'history';
           job.status = 'Completed';
-          saveJobs(`${job.id} completed → History`);
+          saveJobs(`${job.id} completed → History`, job);
         };
         document.getElementById('btnRelease').onclick = () => {
           job.tab = 'queue';
           job.status = 'Pending';
-          saveJobs(`${job.id} returned to Queue`);
+          saveJobs(`${job.id} returned to Queue`, job);
         };
       } else {
         footer.className = 'footer-actions footer-history';
@@ -394,11 +406,12 @@
           job.status = 'Pending';
           currentTab = 'queue';
           selectedId = job.id;
-          saveJobs(`${job.id} moved to Queue`);
+          saveJobs(`${job.id} moved to Queue`, job);
         };
         document.getElementById('btnDelete').onclick = () => {
           if (!confirm(`Delete ${job.id}?`)) return;
           jobs = jobs.filter(x => x.id !== job.id);
+          deleteJobFromFirebase(job.id);
           saveJobs(`${job.id} deleted`);
         };
       }
@@ -491,7 +504,7 @@
       document.getElementById('btnCopyMsg').onclick = () => {
         const text = `${job.id} | ${job.passenger} | ${job.pickup} -> ${job.dropoff} | £${total}`;
         navigator.clipboard?.writeText(text);
-        saveJobs('Copied job summary');
+        showToast('Copied job summary');
       };
 
       renderFooter(job);
@@ -544,8 +557,87 @@
         job.note = document.getElementById('eNote').value;
         selectedId = job.id;
         d.classList.remove('open');
-        saveJobs('Job updated');
+        saveJobs('Job updated', job);
       };
+    }
+
+    function playAlertTone() {
+      try {
+        alertAudioCtx = alertAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = alertAudioCtx.createOscillator();
+        const gain = alertAudioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = 880;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(alertAudioCtx.destination);
+        osc.start();
+        osc.stop(alertAudioCtx.currentTime + 0.25);
+      } catch {}
+    }
+
+    function notifyNewJob(job) {
+      playAlertTone();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        const total = Number(job.baseFare || 0) + Number(job.dropoffFee || 0) + Number(job.extrasFee || 0);
+        new Notification(`New Booking ${job.id}`, {
+          body: `${job.passenger} · ${job.pickup} → ${job.dropoff} · £${total}`
+        });
+      }
+    }
+
+    async function pushJobToFirebase(job) {
+      if (!FT_RTDB_URL || !job || !job.id) return;
+      try {
+        await fetch(`${FT_RTDB_URL}/bookings/${encodeURIComponent(job.id)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...job, updatedAt: Date.now() })
+        });
+      } catch {}
+    }
+
+    async function deleteJobFromFirebase(id) {
+      if (!FT_RTDB_URL || !id) return;
+      try {
+        await fetch(`${FT_RTDB_URL}/bookings/${encodeURIComponent(id)}.json`, { method: 'DELETE' });
+      } catch {}
+    }
+
+    async function pullJobsFromFirebase() {
+      if (!FT_RTDB_URL) return;
+      try {
+        const res = await fetch(`${FT_RTDB_URL}/bookings.json`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || typeof data !== 'object') return;
+
+        const remoteJobs = Object.values(data).filter(j => j && j.id);
+        const localMap = new Map(jobs.map(j => [j.id, j]));
+        let changed = false;
+
+        for (const rj of remoteJobs) {
+          const lj = localMap.get(rj.id);
+          if (!lj) {
+            jobs.unshift(rj);
+            localMap.set(rj.id, rj);
+            changed = true;
+            if (rj.tab === 'queue' && rj.status === 'Pending' && !seenPendingIds.has(rj.id)) {
+              seenPendingIds.add(rj.id);
+              notifyNewJob(rj);
+              showToast(`New booking ${rj.id}`);
+            }
+          } else if ((rj.updatedAt || 0) > (lj.updatedAt || 0)) {
+            Object.assign(lj, rj);
+            changed = true;
+          }
+        }
+
+        if (changed) {
+          localStorage.setItem(KEY, JSON.stringify(jobs));
+          render();
+        }
+      } catch {}
     }
 
     document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
@@ -570,16 +662,18 @@
 
     document.getElementById('btnNew').addEventListener('click', () => {
       const id = 'FT-' + String(Math.floor(10000 + Math.random() * 89999));
-      jobs.unshift({
-        id, status: 'Pending', tab: 'queue',
+      const item = {
+        id, status: 'Pending', tab: 'queue', sourceSite: 'folkestonetransfers.com',
         pickupAt: new Date(Date.now() + 24 * 3600e3).toISOString(),
         displayDate: 'Tomorrow, 09:00', baseFare: 110, dropoffFee: 7, extrasFee: 0,
         pickup: 'Folkestone, UK', dropoff: 'Gatwick Airport (LGW) (North Terminal), UK',
-        passenger: 'New Passenger', pax: 2, bags: 2, phone: '', flight: '', note: ''
-      });
+        passenger: 'New Passenger', pax: 2, bags: 2, phone: '', flight: '', note: '',
+        updatedAt: Date.now()
+      };
+      jobs.unshift(item);
       currentTab = 'queue';
       selectedId = id;
-      saveJobs(`Added ${id}`);
+      saveJobs(`Added ${id}`, item);
     });
 
     document.getElementById('btnExport').addEventListener('click', () => {
@@ -598,8 +692,11 @@
         if (!Array.isArray(data)) throw new Error();
         jobs = data;
         selectedId = null;
-        saveJobs('Imported JSON');
-      } catch { saveJobs('Invalid JSON'); }
+        localStorage.setItem(KEY, JSON.stringify(jobs));
+        jobs.forEach(j => pushJobToFirebase(j));
+        showToast('Imported JSON');
+        render();
+      } catch { showToast('Invalid JSON'); }
       e.target.value = '';
     });
 
@@ -607,11 +704,25 @@
       if (!confirm('Reset demo jobs?')) return;
       jobs = structuredClone(SEED);
       selectedId = null;
-      saveJobs('Demo reset');
+      localStorage.setItem(KEY, JSON.stringify(jobs));
+      showToast('Demo reset');
+      render();
     });
 
-    document.getElementById('btnRefresh').addEventListener('click', () => render());
+    document.getElementById('btnRefresh').addEventListener('click', () => {
+      pullJobsFromFirebase();
+      render();
+    });
+
+    document.addEventListener('click', () => {
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+      }
+    }, { once: true });
+
     render();
+    pullJobsFromFirebase();
+    setInterval(() => { if (dutyOn) pullJobsFromFirebase(); }, FT_POLL_MS);
   </script>
 </body>
 </html>
