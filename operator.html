@@ -189,7 +189,7 @@
         <button class="pill" id="btnExport">Export JSON</button>
         <label class="pill" style="cursor:pointer;">Import JSON <input type="file" id="fileImport" accept="application/json" hidden /></label>
         <button class="pill" id="btnToggleEdit">Job Info / Edit</button>
-        <button class="pill" id="btnReset">Reset Demo</button>
+        <button class="pill" id="btnReset">Reset Local</button>
       </div>
       <div class="toast" id="toast"></div>
 
@@ -204,55 +204,12 @@
   <script>
     const KEY = 'ft_operator_jobs_v1';
     const DUTY_KEY = 'ft_operator_duty_v1';
-    const FT_RTDB_URL = 'https://fat-booking-manager-default-rtdb.europe-west1.firebasedatabase.app';
+    const API_BASE = 'https://ft-api.nicumarcu15.workers.dev';
     const FT_POLL_MS = 8000;
-
-    const SEED = [
-      {
-        id: 'FT-86237',
-        status: 'Pending',
-        tab: 'queue',
-        sourceSite: 'folkestonetransfers.com',
-        pickupAt: new Date(Date.now() + 59.9 * 3600e3).toISOString(),
-        displayDate: '31 Dec, 10:28',
-        baseFare: 116,
-        dropoffFee: 10,
-        extrasFee: 0,
-        pickup: '1,13 Grimston Avenue, Folkestone, CT20 2QE, UK',
-        dropoff: 'Gatwick Airport (LGW) (North Terminal), UK',
-        passenger: 'Nick Marck',
-        pax: 2,
-        bags: 2,
-        phone: '+447700900777',
-        flight: 'BA2612',
-        note: 'Estate car (max 4 pax). Advance booking verified.',
-        updatedAt: Date.now()
-      },
-      {
-        id: 'FT-86240',
-        status: 'Accepted',
-        tab: 'active',
-        sourceSite: 'folkestonetransfers.com',
-        pickupAt: new Date(Date.now() + 3.2 * 3600e3).toISOString(),
-        displayDate: 'Today, 01:45',
-        baseFare: 160,
-        dropoffFee: 0,
-        extrasFee: 0,
-        pickup: 'Folkestone Harbour, CT20 1QH, UK',
-        dropoff: 'Heathrow Airport (LHR) (Terminal 5), UK',
-        passenger: 'Sarah Jenkins',
-        pax: 3,
-        bags: 3,
-        phone: '+447700900888',
-        flight: 'VS401',
-        note: 'Meet & greet arrivals.',
-        updatedAt: Date.now()
-      }
-    ];
 
     let jobs = loadJobs();
     let dutyOn = localStorage.getItem(DUTY_KEY) !== 'off';
-    let currentTab = 'active';
+    let currentTab = 'queue';
     let selectedId = null;
     const seenPendingIds = new Set(jobs.filter(j => j.status === 'Pending').map(j => j.id));
     let alertAudioCtx = null;
@@ -260,10 +217,10 @@
     function loadJobs() {
       try {
         const raw = localStorage.getItem(KEY);
-        if (!raw) { localStorage.setItem(KEY, JSON.stringify(SEED)); return structuredClone(SEED); }
+        if (!raw) return [];
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : structuredClone(SEED);
-      } catch { return structuredClone(SEED); }
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
     }
 
     function showToast(msg) {
@@ -271,17 +228,84 @@
       const t = document.getElementById('toast');
       t.textContent = msg;
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => { t.textContent = ''; }, 2400);
+      showToast._t = setTimeout(() => { t.textContent = ''; }, 2600);
     }
 
     function saveJobs(msg = '', syncJob = null) {
       localStorage.setItem(KEY, JSON.stringify(jobs));
       if (syncJob && syncJob.id) {
         syncJob.updatedAt = Date.now();
-        pushJobToFirebase(syncJob);
+        updateWorkerStatus(syncJob);
       }
       showToast(msg);
       render();
+    }
+
+    function parseZoneAddressFromRaw(rawAddress) {
+      const text = String(rawAddress || '');
+      const match = text.match(/\[LON_ZONE:\s*([^\]]+)\]/i);
+      const zoneAddress = match ? match[1].trim() : '';
+      const cleaned = text
+        .replace(/\[TO FOLKESTONE\]\s*/i, '')
+        .replace(/\[LON_ZONE:\s*[^\]]+\]\s*/i, '')
+        .trim();
+      return { zoneAddress, cleaned };
+    }
+
+    function mapStatusToTab(status) {
+      const s = String(status || 'Pending');
+      if (s === 'Pending') return 'queue';
+      if (s === 'Completed' || s === 'Cancelled' || s === 'Declined') return 'history';
+      return 'active';
+    }
+
+    function formatDisplayDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso);
+      return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function mapWorkerBooking(b) {
+      const ref = String(b.ref || b.booking_ref || b.id || '').trim().toUpperCase();
+      if (!ref) return null;
+
+      const isToFolkestone = String(b.pickup_address || '').includes('[TO FOLKESTONE]') || b.direction === 'to_folkestone';
+      const { zoneAddress, cleaned } = parseZoneAddressFromRaw(b.pickup_address);
+      const folkestoneAddr = [cleaned, b.pickup_city || '', b.pickup_postcode || ''].filter(Boolean).join(', ') || 'Folkestone';
+      const cleanTerminal = String(b.terminal || '').replace(/^PICKUP\s*\((.+)\)$/i, '$1').trim();
+      const zoneBase = `${b.destination_name || b.destination_code || 'Destination'}${cleanTerminal && cleanTerminal !== 'N/A' ? ` (${cleanTerminal})` : ''}`;
+      const zoneOrAirport = zoneAddress ? `${zoneBase} — ${zoneAddress}` : zoneBase;
+
+      const status = String(b.status || 'Pending');
+      const total = Number(b.total_price || b.totalFare || 0);
+      const dropoffFee = Number(b.dropoff_fee || 0);
+      const meetFee = Number(b.meet_and_greet_fee || 0);
+      const baseFare = total > 0 ? Math.max(0, total - dropoffFee - meetFee) : 0;
+
+      return {
+        id: ref,
+        status,
+        tab: mapStatusToTab(status),
+        direction: isToFolkestone ? 'to_folkestone' : 'from_folkestone',
+        paymentStatus: String(b.payment_status || 'unpaid'),
+        pickupAt: b.pickup_datetime || new Date().toISOString(),
+        displayDate: formatDisplayDate(b.pickup_datetime),
+        baseFare,
+        dropoffFee,
+        extrasFee: meetFee,
+        totalPrice: total,
+        pickup: isToFolkestone ? zoneOrAirport : folkestoneAddr,
+        dropoff: isToFolkestone ? folkestoneAddr : zoneOrAirport,
+        passenger: b.customer_name || b.passenger || 'Passenger',
+        pax: Number(b.passengers || b.pax || 1),
+        bags: Number(b.luggage || b.bags || 0),
+        phone: b.customer_phone || b.phone || '',
+        email: b.customer_email || '',
+        flight: b.flight_number || b.flight || '',
+        note: b.notes || (b.payment_status ? `Payment: ${b.payment_status}` : ''),
+        updatedAt: b.updated_at ? new Date(b.updated_at).getTime() : Date.now()
+      };
     }
 
     function formatCountdown(iso) {
@@ -316,12 +340,17 @@
       return list.find(j => j.id === selectedId) || list[0];
     }
 
-    function renderDuty() {
+    function renderDuty(apiState = null) {
       const btn = document.getElementById('btnDuty');
       const badge = document.getElementById('liveBadge');
       btn.textContent = dutyOn ? 'On' : 'Off';
-      badge.textContent = dutyOn ? 'Live' : 'Paused';
-      badge.className = `pill ${dutyOn ? 'live' : 'off'}`;
+      if (apiState === 'off') {
+        badge.textContent = 'Offline';
+        badge.className = 'pill off';
+      } else {
+        badge.textContent = dutyOn ? 'Live' : 'Paused';
+        badge.className = `pill ${dutyOn ? 'live' : 'off'}`;
+      }
     }
 
     function renderSwitcher() {
@@ -350,7 +379,7 @@
         footer.className = 'footer-actions footer-queue';
         footer.innerHTML = `
           <button class="btn-accept" id="btnAccept">✓ ACCEPT JOB</button>
-          <button class="btn-reject" id="btnReject" title="Decline">✕</button>
+          <button class="btn-reject" id="btnReject" title="Decline / Cancel">✕</button>
         `;
         document.getElementById('btnAccept').onclick = () => {
           job.tab = 'active';
@@ -361,12 +390,16 @@
         };
         document.getElementById('btnReject').onclick = () => {
           job.tab = 'history';
-          job.status = 'Declined';
-          saveJobs(`${job.id} declined → History`, job);
+          job.status = 'Cancelled';
+          saveJobs(`${job.id} cancelled → History`, job);
         };
       } else if (currentTab === 'active') {
         footer.className = 'footer-actions footer-active';
-        const nextLabel = job.status === 'Accepted' ? '→ EN ROUTE' : job.status === 'En Route' ? '✓ ARRIVED' : '✓ COMPLETE JOB';
+        const nextLabel = job.status === 'Accepted'
+          ? '→ DRIVER ARRIVED'
+          : job.status === 'Driver Arrived'
+            ? '→ ON BOARD'
+            : '✓ COMPLETE JOB';
         footer.innerHTML = `
           <button class="btn-accept" id="btnProgress">${nextLabel}</button>
           <button class="btn-complete" id="btnComplete">✓ COMPLETE</button>
@@ -374,11 +407,11 @@
         `;
         document.getElementById('btnProgress').onclick = () => {
           if (job.status === 'Accepted') {
-            job.status = 'En Route';
-            saveJobs(`${job.id} marked En Route`, job);
-          } else if (job.status === 'En Route') {
-            job.status = 'Arrived';
-            saveJobs(`${job.id} marked Arrived`, job);
+            job.status = 'Driver Arrived';
+            saveJobs(`${job.id} marked Driver Arrived`, job);
+          } else if (job.status === 'Driver Arrived') {
+            job.status = 'Passenger on Board';
+            saveJobs(`${job.id} marked Passenger on Board`, job);
           } else {
             job.tab = 'history';
             job.status = 'Completed';
@@ -399,7 +432,7 @@
         footer.className = 'footer-actions footer-history';
         footer.innerHTML = `
           <button class="btn-accept" id="btnRequeue">↩ MOVE TO QUEUE</button>
-          <button class="btn-reject" id="btnDelete" title="Delete">🗑</button>
+          <button class="btn-reject" id="btnDelete" title="Delete locally">🗑</button>
         `;
         document.getElementById('btnRequeue').onclick = () => {
           job.tab = 'queue';
@@ -409,10 +442,9 @@
           saveJobs(`${job.id} moved to Queue`, job);
         };
         document.getElementById('btnDelete').onclick = () => {
-          if (!confirm(`Delete ${job.id}?`)) return;
+          if (!confirm(`Remove ${job.id} from local list?`)) return;
           jobs = jobs.filter(x => x.id !== job.id);
-          deleteJobFromFirebase(job.id);
-          saveJobs(`${job.id} deleted`);
+          saveJobs(`${job.id} removed locally`);
         };
       }
     }
@@ -442,12 +474,12 @@
       const base = Number(job.baseFare || 0);
       const drop = Number(job.dropoffFee || 0);
       const extras = Number(job.extrasFee || 0);
-      const total = base + drop + extras;
+      const total = Number(job.totalPrice || (base + drop + extras));
       const cleanPhone = String(job.phone || '').replace(/[^\d]/g, '');
       const smsArrived = encodeURIComponent(`Folkestone Transfers: Your driver has arrived for ${job.id}.`);
       const waBody = encodeURIComponent(`Folkestone Transfers (${job.id}) - ${job.pickup} to ${job.dropoff}. Total £${total}.`);
       const fl = flightLink(job);
-      const statusCls = job.status === 'Completed' ? 'ok' : (job.status === 'Declined' ? 'bad' : '');
+      const statusCls = job.status === 'Completed' ? 'ok' : (job.status === 'Cancelled' || job.status === 'Declined' ? 'bad' : '');
 
       container.innerHTML = `
         <article class="job-card">
@@ -458,11 +490,12 @@
                 <span class="countdown">${esc(formatCountdown(job.pickupAt))}</span>
               </div>
               <div class="price-sub">${esc(job.displayDate || '')}${job.flight ? ` · Flight ${esc(job.flight)}` : ''}</div>
+              ${job.paymentStatus ? `<div class="price-sub" style="color:${job.paymentStatus === 'paid' ? '#86efac' : '#fde68a'};font-weight:700;">Payment: ${esc(job.paymentStatus.toUpperCase())}</div>` : ''}
             </div>
             <div class="price-box">
               <span class="status-pill ${statusCls}">${esc(job.status)}</span>
               <div class="price-total">£${total}</div>
-              <div class="price-sub">Base £${base} · Drop-off £${drop}${extras ? ` · Extras £${extras}` : ''}</div>
+              <div class="price-sub">Base £${base}${drop ? ` · Drop-off £${drop}` : ''}${extras ? ` · Meet £${extras}` : ''}</div>
             </div>
           </div>
 
@@ -487,6 +520,7 @@
               <span class="price-sub" style="margin:0;color:#e2e8f0;font-weight:700;">${Number(job.pax || 1)} pax · ${Number(job.bags || 0)} bags</span>
             </div>
             <div class="info-val">${esc(job.passenger)}</div>
+            ${job.email ? `<div class="price-sub">${esc(job.email)}</div>` : ''}
           </div>
 
           <div class="row-2">
@@ -518,7 +552,7 @@
           <label>Job ID <input id="eId" value="${esc(job.id)}" /></label>
           <label>Status
             <select id="eStatus">
-              ${['Pending','Accepted','En Route','Arrived','Completed','Declined'].map(s =>
+              ${['Pending','Accepted','Driver Arrived','Passenger on Board','Completed','Cancelled'].map(s =>
                 `<option value="${s}" ${job.status === s ? 'selected' : ''}>${s}</option>`
               ).join('')}
             </select>
@@ -533,7 +567,7 @@
         <div class="drawer-grid">
           <label>Base £ <input id="eBase" type="number" value="${Number(job.baseFare || 0)}" /></label>
           <label>Drop-off £ <input id="eDrop" type="number" value="${Number(job.dropoffFee || 0)}" /></label>
-          <label>Extras / Dartford £ <input id="eExtras" type="number" value="${Number(job.extrasFee || 0)}" /></label>
+          <label>Meet / Extras £ <input id="eExtras" type="number" value="${Number(job.extrasFee || 0)}" /></label>
           <label>Pax (Estate max 4) <input id="ePax" type="number" min="1" max="4" value="${Number(job.pax || 1)}" /></label>
         </div>
         <label>Bags <input id="eBags" type="number" min="0" value="${Number(job.bags || 0)}" /></label>
@@ -543,6 +577,7 @@
       document.getElementById('btnSaveDrawer').onclick = () => {
         job.id = document.getElementById('eId').value.trim() || job.id;
         job.status = document.getElementById('eStatus').value;
+        job.tab = mapStatusToTab(job.status);
         job.passenger = document.getElementById('ePassenger').value.trim();
         job.phone = document.getElementById('ePhone').value.trim();
         job.displayDate = document.getElementById('eDate').value.trim();
@@ -552,6 +587,7 @@
         job.baseFare = Number(document.getElementById('eBase').value || 0);
         job.dropoffFee = Number(document.getElementById('eDrop').value || 0);
         job.extrasFee = Number(document.getElementById('eExtras').value || 0);
+        job.totalPrice = job.baseFare + job.dropoffFee + job.extrasFee;
         job.pax = Math.min(4, Math.max(1, Number(document.getElementById('ePax').value || 1)));
         job.bags = Math.max(0, Number(document.getElementById('eBags').value || 0));
         job.note = document.getElementById('eNote').value;
@@ -579,65 +615,62 @@
     function notifyNewJob(job) {
       playAlertTone();
       if ('Notification' in window && Notification.permission === 'granted') {
-        const total = Number(job.baseFare || 0) + Number(job.dropoffFee || 0) + Number(job.extrasFee || 0);
+        const total = Number(job.totalPrice || (Number(job.baseFare || 0) + Number(job.dropoffFee || 0) + Number(job.extrasFee || 0)));
         new Notification(`New Booking ${job.id}`, {
           body: `${job.passenger} · ${job.pickup} → ${job.dropoff} · £${total}`
         });
       }
     }
 
-    async function pushJobToFirebase(job) {
-      if (!FT_RTDB_URL || !job || !job.id) return;
+    async function updateWorkerStatus(job) {
+      if (!API_BASE || !job?.id) return;
       try {
-        await fetch(`${FT_RTDB_URL}/bookings/${encodeURIComponent(job.id)}.json`, {
-          method: 'PUT',
+        if (job.status === 'Cancelled' || job.status === 'Declined') {
+          await fetch(`${API_BASE}/api/bookings/${encodeURIComponent(job.id)}/cancel`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reason: 'operator_cancelled' })
+          });
+          return;
+        }
+        await fetch(`${API_BASE}/api/bookings/${encodeURIComponent(job.id)}/status`, {
+          method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...job, updatedAt: Date.now() })
+          body: JSON.stringify({ status: job.status })
         });
       } catch {}
     }
 
-    async function deleteJobFromFirebase(id) {
-      if (!FT_RTDB_URL || !id) return;
+    async function pullJobsFromWorker() {
+      if (!API_BASE) return;
       try {
-        await fetch(`${FT_RTDB_URL}/bookings/${encodeURIComponent(id)}.json`, { method: 'DELETE' });
-      } catch {}
-    }
-
-    async function pullJobsFromFirebase() {
-      if (!FT_RTDB_URL) return;
-      try {
-        const res = await fetch(`${FT_RTDB_URL}/bookings.json`);
-        if (!res.ok) return;
+        const res = await fetch(`${API_BASE}/api/bookings`, { cache: 'no-store' });
+        if (!res.ok) { renderDuty('off'); return; }
         const data = await res.json();
-        if (!data || typeof data !== 'object') return;
+        const list = Array.isArray(data?.bookings) ? data.bookings : [];
 
-        const remoteJobs = Object.values(data).filter(j => j && j.id);
-        const localMap = new Map(jobs.map(j => [j.id, j]));
-        let changed = false;
+        const mapped = list.map(mapWorkerBooking).filter(Boolean);
+        let hasNewPending = false;
 
-        for (const rj of remoteJobs) {
-          const lj = localMap.get(rj.id);
-          if (!lj) {
-            jobs.unshift(rj);
-            localMap.set(rj.id, rj);
-            changed = true;
-            if (rj.tab === 'queue' && rj.status === 'Pending' && !seenPendingIds.has(rj.id)) {
-              seenPendingIds.add(rj.id);
-              notifyNewJob(rj);
-              showToast(`New booking ${rj.id}`);
-            }
-          } else if ((rj.updatedAt || 0) > (lj.updatedAt || 0)) {
-            Object.assign(lj, rj);
-            changed = true;
+        for (const rj of mapped) {
+          if (rj.tab === 'queue' && rj.status === 'Pending' && !seenPendingIds.has(rj.id)) {
+            seenPendingIds.add(rj.id);
+            notifyNewJob(rj);
+            showToast(`New booking ${rj.id}`);
+            hasNewPending = true;
           }
         }
 
-        if (changed) {
-          localStorage.setItem(KEY, JSON.stringify(jobs));
-          render();
+        jobs = mapped;
+        localStorage.setItem(KEY, JSON.stringify(jobs));
+        renderDuty('live');
+        if (hasNewPending && currentTab !== 'queue') {
+          currentTab = 'queue';
         }
-      } catch {}
+        render();
+      } catch {
+        renderDuty('off');
+      }
     }
 
     document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
@@ -663,9 +696,9 @@
     document.getElementById('btnNew').addEventListener('click', () => {
       const id = 'FT-' + String(Math.floor(10000 + Math.random() * 89999));
       const item = {
-        id, status: 'Pending', tab: 'queue', sourceSite: 'folkestonetransfers.com',
+        id, status: 'Pending', tab: 'queue',
         pickupAt: new Date(Date.now() + 24 * 3600e3).toISOString(),
-        displayDate: 'Tomorrow, 09:00', baseFare: 110, dropoffFee: 7, extrasFee: 0,
+        displayDate: 'Tomorrow, 09:00', baseFare: 110, dropoffFee: 7, extrasFee: 0, totalPrice: 117,
         pickup: 'Folkestone, UK', dropoff: 'Gatwick Airport (LGW) (North Terminal), UK',
         passenger: 'New Passenger', pax: 2, bags: 2, phone: '', flight: '', note: '',
         updatedAt: Date.now()
@@ -673,7 +706,7 @@
       jobs.unshift(item);
       currentTab = 'queue';
       selectedId = id;
-      saveJobs(`Added ${id}`, item);
+      saveJobs(`Added ${id} (local)`);
     });
 
     document.getElementById('btnExport').addEventListener('click', () => {
@@ -693,7 +726,6 @@
         jobs = data;
         selectedId = null;
         localStorage.setItem(KEY, JSON.stringify(jobs));
-        jobs.forEach(j => pushJobToFirebase(j));
         showToast('Imported JSON');
         render();
       } catch { showToast('Invalid JSON'); }
@@ -701,17 +733,16 @@
     });
 
     document.getElementById('btnReset').addEventListener('click', () => {
-      if (!confirm('Reset demo jobs?')) return;
-      jobs = structuredClone(SEED);
+      if (!confirm('Clear local cache and reload from server?')) return;
+      localStorage.removeItem(KEY);
+      jobs = [];
       selectedId = null;
-      localStorage.setItem(KEY, JSON.stringify(jobs));
-      showToast('Demo reset');
-      render();
+      pullJobsFromWorker();
     });
 
     document.getElementById('btnRefresh').addEventListener('click', () => {
-      pullJobsFromFirebase();
-      render();
+      pullJobsFromWorker();
+      showToast('Synced with server');
     });
 
     document.addEventListener('click', () => {
@@ -721,8 +752,8 @@
     }, { once: true });
 
     render();
-    pullJobsFromFirebase();
-    setInterval(() => { if (dutyOn) pullJobsFromFirebase(); }, FT_POLL_MS);
+    pullJobsFromWorker();
+    setInterval(() => { if (dutyOn) pullJobsFromWorker(); }, FT_POLL_MS);
   </script>
 </body>
 </html>
