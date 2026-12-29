@@ -1,398 +1,1636 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Folkestone Transfers — Airport &amp; Local Private Hire</title>
-  <style>
-    :root {
-      --navy: #0b2545;
-      --navy-2: #13315c;
-      --blue: #1d4ed8;
-      --gold: #d4af37;
-      --gold-soft: #fef9e7;
-      --bg: #f4f7fb;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #dbe3ef;
-      --ok: #0f766e;
-      --radius: 14px;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Folkestone Transfers — Book a Transfer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { 950: '#061224', 900: '#0B1F3A', 800: '#132E52' },
+            gold: { 400: '#FBBF24', 500: '#F59E0B', 600: '#D97706' }
+          }
+        }
+      }
     }
-
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
-
-    .topbar {
-      background: linear-gradient(90deg, var(--navy), var(--navy-2));
-      color: #fff;
-      border-bottom: 3px solid var(--gold);
-      padding: 14px 18px;
-    }
-    .topbar-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: var(--gold); color: var(--navy);
-      font-weight: 900; display: grid; place-items: center; font-size: 15px;
-    }
-    .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
-    .brand p { margin: 0; font-size: 12px; color: #cbd5e1; }
-    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
-    .nav-btn {
-      text-decoration: none; color: #fff;
-      border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.08);
-      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-    }
-    .nav-btn.gold { background: var(--gold); border-color: var(--gold); color: var(--navy); }
-
-    .wrap {
-      max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px;
-      display: grid; grid-template-columns: 1.25fr 0.85fr; gap: 18px; align-items: start;
-    }
-    @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 18px; box-shadow: 0 4px 18px rgba(11, 37, 69, 0.05);
-    }
-    .card-title { margin: 0 0 4px; font-size: 18px; color: var(--navy); }
-    .sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
-
-    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .chip {
-      border: 1px solid var(--border); background: #f8fafc; color: var(--navy);
-      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
-
-    label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
-    input, select, textarea {
-      width: 100%; font: inherit; font-size: 14px; padding: 10px 11px;
-      border: 1px solid var(--border); border-radius: 9px; background: #fff; color: var(--text);
-    }
-    textarea { min-height: 70px; resize: vertical; }
-
-    .btn {
-      width: 100%; border: none; border-radius: 10px; padding: 13px 16px;
-      font-size: 15px; font-weight: 800; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
-    }
-    .btn-primary { background: linear-gradient(90deg, var(--navy), var(--blue)); color: #fff; }
-    .btn-gold { background: var(--gold); color: var(--navy); }
-    .btn-green { background: #16a34a; color: #fff; }
-    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
-
-    .summary-box {
-      background: linear-gradient(180deg, var(--navy), var(--navy-2)); color: #fff;
-      border-radius: var(--radius); padding: 18px; border-top: 4px solid var(--gold);
-    }
-    .summary-box h3 { margin: 0 0 10px; font-size: 15px; letter-spacing: 0.3px; color: #fde68a; }
-    .sum-row { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.12); }
-    .sum-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; font-size: 24px; font-weight: 900; color: var(--gold); }
-    .notice {
-      margin-top: 12px; background: var(--gold-soft); border: 1px solid #f2dc94; color: #713f12;
-      border-radius: 10px; padding: 10px 12px; font-size: 12px;
-    }
-    .switch-banner {
-      margin-top: 12px; background: #fff; border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px; display: grid; gap: 8px;
-    }
-
-    .confirm-card { display: none; margin-top: 14px; border: 2px solid var(--ok); background: #f0fdfa; border-radius: var(--radius); padding: 16px; }
-    .confirm-card.open { display: block; }
-    .confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    @media (max-width: 560px) { .confirm-actions { grid-template-columns: 1fr; } }
-    .badge { display: inline-block; background: var(--navy); color: #fde68a; font-weight: 800; font-size: 12px; padding: 3px 9px; border-radius: 999px; }
-  </style>
+  </script>
 </head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="logo">FT</div>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Side Menu Backdrop -->
+  <div id="menu-backdrop" onclick="closeSideMenu()" class="hidden fixed inset-0 bg-navy-950/60 backdrop-blur-[1px] z-40"></div>
+
+  <!-- Side Menu Drawer -->
+  <aside id="side-menu" class="fixed top-0 left-0 h-full w-72 max-w-[82vw] bg-white shadow-2xl z-50 transform -translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="bg-navy-900 text-white p-5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-900 font-black text-sm">FT</div>
         <div>
-          <h1>Folkestone Transfers</h1>
-          <p>Fixed-fare airport transfers &amp; private hire · Estate car (max 4 pax)</p>
+          <div class="text-base font-extrabold leading-none">Folkestone<span class="text-gold-400">Transfers</span></div>
+          <div class="text-[10px] uppercase tracking-widest text-slate-300 mt-1">Client Menu</div>
         </div>
       </div>
-      <nav class="nav-links">
-        <a class="nav-btn gold" href="book-transfers.html">⇄ 2-Way / Airport Pick-up</a>
-        <a class="nav-btn" href="operator.html">Operator Console</a>
-        <a class="nav-btn" id="headerWa" target="_blank" rel="noopener" href="https://wa.me/447700900000">WhatsApp</a>
-      </nav>
+      <button type="button" onclick="closeSideMenu()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+      <button type="button" onclick="navTo('book')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-navy-900 hover:bg-slate-100 transition">
+        <span>🚖</span>
+        <span>Book a Transfer</span>
+      </button>
+
+      <button type="button" onclick="navTo('track')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-navy-900 hover:bg-slate-100 transition">
+        <span>📍</span>
+        <span>Track Live Booking</span>
+      </button>
+
+      <button type="button" onclick="navTo('history')" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-left text-sm font-bold text-navy-900 hover:bg-slate-100 transition">
+        <span class="flex items-center gap-3">
+          <span>📜</span>
+          <span>History</span>
+        </span>
+        <span id="menu-history-count" class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-extrabold">0</span>
+      </button>
+
+      <button type="button" onclick="navTo('fares')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-navy-900 hover:bg-slate-100 transition">
+        <span>💷</span>
+        <span>Fixed Fares</span>
+      </button>
+
+      <a href="operator.html" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-navy-900 hover:bg-slate-100 transition">
+        <span>🖥️</span>
+        <span>Operator Console</span>
+      </a>
+
+      <a href="https://nicumarcu15-lang.github.io/ft-apps/privacy.html" target="_blank" rel="noopener" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-navy-900 hover:bg-slate-100 transition">
+        <span>🔒</span>
+        <span>Privacy Policy</span>
+      </a>
+
+      <a href="https://nicumarcu15-lang.github.io/ft-apps/terms.html" target="_blank" rel="noopener" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-navy-900 hover:bg-slate-100 transition">
+        <span>📄</span>
+        <span>Terms &amp; Conditions</span>
+      </a>
+
+      <button type="button" id="menu-cancel-btn" onclick="openCancelFromMenu()" class="hidden w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-rose-700 hover:bg-rose-50 transition">
+        <span>✖️</span>
+        <span>Cancel Current Booking</span>
+      </button>
+
+      <div class="pt-3 mt-3 border-t border-slate-100 px-3.5">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Recent Bookings</div>
+        <div id="menu-bookings-list" class="space-y-1.5">
+          <div class="text-xs text-slate-400">No bookings yet.</div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="p-3 border-t border-slate-100 space-y-2 bg-slate-50">
+      <button type="button" onclick="toggleSound()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-navy-900">
+        <span>Status Sound Alerts</span>
+        <span id="menu-sound-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]">🔔 On</span>
+      </button>
+      <a href="https://wa.me/447386966115" target="_blank" rel="noopener" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+        <span>💬</span>
+        <span>Support on WhatsApp</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Header -->
+  <header class="bg-navy-900 text-white px-4 py-4 shadow-md sticky top-0 z-20">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="openSideMenu()" aria-label="Open menu" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-lg font-bold transition">☰</button>
+        <div>
+          <h1 class="text-base font-extrabold leading-none">Folkestone<span class="text-gold-400">Transfers</span></h1>
+          <p class="text-[10px] uppercase tracking-widest text-slate-300 mt-0.5">Online Booking</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="toggle-track-btn" onclick="openTrackView()" class="bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg transition">📍 Track</button>
+        <span id="api-status" class="text-[10px] font-bold px-2 py-1 rounded-full bg-amber-500/20 text-amber-300">Connecting...</span>
+      </div>
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="card">
-      <h2 class="card-title">Book your transfer</h2>
-      <p class="sub">Choose an airport preset or enter a custom route. Transparent fixed fare shown before you confirm.</p>
+  <!-- Global Live Status Banner -->
+  <div id="global-status-banner" class="hidden bg-emerald-600 text-white px-4 py-2.5 text-xs font-bold shadow sticky top-[68px] z-20">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+      <span id="global-status-text">🔔 Status updated</span>
+      <button type="button" onclick="dismissStatusBanner()" class="px-2 py-0.5 rounded bg-white/20 hover:bg-white/30 text-white">✕</button>
+    </div>
+  </div>
 
-      <div class="presets" id="presetBar"></div>
+  <!-- Main Content -->
+  <main class="flex-1 max-w-md w-full mx-auto p-4 pb-10 space-y-4">
 
-      <form id="bookingForm">
-        <label>Pickup address / postcode
-          <input id="fPickup" required placeholder="e.g. 13 Grimston Avenue, Folkestone, CT20 2QE" value="Folkestone, CT20" />
-        </label>
-
-        <label>Drop-off address / airport
-          <input id="fDropoff" required placeholder="e.g. Gatwick Airport (LGW) North Terminal" value="Gatwick Airport (LGW) (North Terminal), UK" />
-        </label>
-
-        <div class="grid-2">
-          <label>Pickup date &amp; time
-            <input id="fPickupAt" type="datetime-local" required />
-          </label>
-          <label>Flight number (optional)
-            <input id="fFlight" placeholder="e.g. BA2612" />
-          </label>
-        </div>
-
-        <div class="grid-2">
-          <label>Passengers (Estate max 4)
-            <select id="fPax">
-              <option value="1">1 passenger</option>
-              <option value="2" selected>2 passengers</option>
-              <option value="3">3 passengers</option>
-              <option value="4">4 passengers</option>
-            </select>
-          </label>
-          <label>Luggage (bags)
-            <input id="fBags" type="number" min="0" max="6" value="2" />
-          </label>
-        </div>
-
-        <div class="grid-2">
-          <label>Full name
-            <input id="fName" required placeholder="Your name" />
-          </label>
-          <label>Mobile / WhatsApp number
-            <input id="fPhone" type="tel" required placeholder="+44 7..." />
-          </label>
-        </div>
-
-        <label>Email (for confirmation)
-          <input id="fEmail" type="email" placeholder="you@example.com" />
-        </label>
-
-        <label>Notes for driver (optional)
-          <textarea id="fNote" placeholder="Child seat, meeting point, terminal info..."></textarea>
-        </label>
-
-        <button class="btn btn-primary" type="submit">Request Booking</button>
-      </form>
-
-      <div class="confirm-card" id="confirmCard"></div>
+    <!-- Quick Access: My Bookings -->
+    <section id="my-bookings-bar" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-navy-900">Your Bookings</span>
+        <span class="text-[10px] text-slate-400">Tap to track live</span>
+      </div>
+      <div id="my-bookings-list" class="flex flex-wrap gap-1.5"></div>
     </section>
 
-    <aside>
-      <div class="summary-box">
-        <h3>Fare Summary</h3>
-        <div class="sum-row"><span>Vehicle</span><span>Estate (max 4 pax)</span></div>
-        <div class="sum-row"><span>Base fare</span><span id="sumBase">£116</span></div>
-        <div class="sum-row"><span>Airport drop-off fee</span><span id="sumDrop">£10</span></div>
-        <div class="sum-row"><span>Dartford / extras</span><span id="sumExtras">£0</span></div>
-        <div class="sum-total"><span>Total</span><span id="sumTotal">£126</span></div>
+    <!-- History View -->
+    <section id="history-card" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-navy-900">My History</h2>
+          <p class="text-xs text-slate-500">Your completed &amp; cancelled trips stored on this device</p>
+        </div>
+        <button type="button" onclick="clearClientHistory()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[10px] font-bold">
+          Clear
+        </button>
       </div>
 
-      <div class="switch-banner">
-        <strong>Need Airport → Folkestone pick-up?</strong>
-        <span class="sub" style="margin:0;">Switch direction, track flight arrivals and use the ⇄ Swap button.</span>
-        <a class="btn btn-gold" href="book-transfers.html">Open 2-Way Booking</a>
+      <div id="history-list-view" class="space-y-2.5 text-xs">
+        <div class="py-6 text-center text-slate-400">No completed trips yet.</div>
       </div>
 
-      <div class="notice">
-        <strong>Advance booking notice:</strong> Please book in advance. All fares shown are for a standard estate car up to 4 passengers (no MPVs or minibuses). Airport drop-off and Dartford Crossing charges are shown separately when applicable.
+      <button type="button" onclick="closeSubViews()" class="w-full py-3 rounded-xl bg-navy-900 text-white font-bold text-sm">
+        ← Back to Booking Form
+      </button>
+    </section>
+
+    <!-- Fixed Fares View -->
+    <section id="fares-card" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <div>
+        <h2 class="text-lg font-extrabold text-navy-900">Fixed Fares</h2>
+        <p class="text-xs text-slate-500">Airports, London zones, and hospitals (Car, up to 4 pax). Airport pickups include £14 Meet &amp; Greet instead of drop-off.</p>
       </div>
-    </aside>
+      <div id="fares-list-view" class="divide-y divide-slate-100 text-xs">
+        <div class="py-4 text-center text-slate-400">Loading fares...</div>
+      </div>
+      <button type="button" onclick="closeSubViews()" class="w-full py-3 rounded-xl bg-navy-900 text-white font-bold text-sm">
+        ← Back to Booking Form
+      </button>
+    </section>
+
+    <!-- Track Booking View -->
+    <section id="track-card" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-navy-900">Track Your Booking</h2>
+          <p class="text-xs text-slate-500">Live updates every 15 seconds</p>
+        </div>
+        <button type="button" id="client-sound-btn" onclick="toggleSound()" class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-1.5 rounded-lg">🔔 On</button>
+      </div>
+
+      <div class="flex gap-2">
+        <input type="text" id="track-ref-input" placeholder="e.g. FT-10533" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold uppercase outline-none focus:ring-2 focus:ring-gold-500">
+        <button type="button" onclick="checkTrackedBooking(true)" class="px-4 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-bold">Check</button>
+      </div>
+
+      <div id="track-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+      <div id="track-alert" class="hidden p-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold text-center">
+        🔔 Status updated!
+      </div>
+
+      <div id="track-result" class="hidden bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span id="track-res-ref" class="text-sm font-black text-navy-900">FT-00000</span>
+          <div class="flex items-center gap-1.5">
+            <span id="track-payment-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full border">Unpaid</span>
+            <span id="track-res-status" class="text-[11px] font-bold px-2.5 py-1 rounded-full border bg-amber-100 text-amber-800 border-amber-200">Pending</span>
+          </div>
+        </div>
+        <div id="track-res-msg" class="text-[11px] font-semibold text-slate-600 pt-1"></div>
+        <div id="track-res-details" class="space-y-1 pt-2 border-t border-slate-200 text-slate-700"></div>
+        <div class="pt-2 border-t border-slate-200 text-[10px] text-slate-500">
+          Need to cancel? Open the menu (☰) to manage your booking.
+        </div>
+      </div>
+
+      <!-- Stripe Payment Box -->
+      <div id="stripe-payment-box" class="hidden rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-black uppercase tracking-wider text-navy-900">Card Payment Required</span>
+          <span id="stripe-pay-amount" class="text-sm font-black text-navy-900">£0</span>
+        </div>
+        <p id="stripe-pay-note" class="text-[11px] text-slate-700 leading-snug">
+          Your booking has been accepted. Complete card payment via Stripe to confirm your driver.
+        </p>
+        <p class="text-[10px] text-slate-600 leading-snug">
+          Free cancellation up to <strong>6 hours</strong> before pickup (100% refund). Cancellations within <strong>6 hours</strong> of pickup are <strong>non-refundable (0% refund)</strong>.
+        </p>
+        <div id="stripe-pay-error" class="hidden text-[11px] font-semibold text-red-700"></div>
+        <button type="button" id="stripe-pay-btn" onclick="startStripeCheckout()" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-extrabold text-sm shadow transition">
+          💳 Pay Now with Card (Stripe)
+        </button>
+      </div>
+
+      <a id="track-wa-link" href="#" target="_blank" rel="noopener" class="hidden w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm text-center">
+        💬 Send Summary on WhatsApp
+      </a>
+
+      <button type="button" onclick="resetForm()" class="w-full py-3 rounded-xl bg-navy-900 text-white font-bold text-sm">
+        + Book Another Transfer
+      </button>
+    </section>
+
+    <!-- Booking Form -->
+    <form id="booking-form" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <div>
+        <h2 class="text-lg font-extrabold text-navy-900">Book Your Transfer</h2>
+        <p id="form-subtitle" class="text-xs text-slate-500">Pickup in Folkestone → Drop-off at airport, London, or hospital</p>
+      </div>
+
+      <!-- Direction Switch Button -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+        <button type="button" id="dir-from-folkestone" onclick="setDirection('from_folkestone')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold bg-navy-900 text-white shadow-sm transition">
+          From Folkestone
+        </button>
+        <button type="button" id="dir-to-folkestone" onclick="setDirection('to_folkestone')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold text-slate-600 hover:text-navy-900 transition">
+          To Folkestone
+        </button>
+      </div>
+
+      <div id="error-box" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+
+      <!-- Route Section A -->
+      <div id="section-airport" class="space-y-2.5 rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+        <div id="airport-section-badge" class="text-[10px] font-black uppercase tracking-wider text-navy-900">Drop-off</div>
+        <div>
+          <label id="dest-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Drop-off Airport / Destination *</label>
+          <select id="destination" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
+            <option value="">Loading fares...</option>
+          </select>
+        </div>
+
+        <div id="terminal-wrap">
+          <label id="terminal-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Airport Terminal *</label>
+          <select id="terminal" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
+            <option value="">Select Terminal *</option>
+          </select>
+        </div>
+
+        <!-- Manual Full Address for London / Non-Airport, Non-Hospital Zones -->
+        <div id="zone-address-wrap" class="hidden space-y-2 pt-2.5 mt-1 border-t border-slate-200">
+          <div>
+            <label id="zone-address-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">London Street Address *</label>
+            <input type="text" id="zone_street_address" placeholder="e.g. 10 Downing Street" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-gold-500">
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label id="zone-city-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Area / Borough *</label>
+              <input type="text" id="zone_city" placeholder="e.g. Stratford" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-gold-500">
+            </div>
+            <div>
+              <label id="zone-postcode-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">London Postcode *</label>
+              <input type="text" id="zone_postcode" placeholder="e.g. E20 1EJ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Route Section B -->
+      <div id="section-address" class="space-y-2.5 rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+        <div id="address-section-badge" class="text-[10px] font-black uppercase tracking-wider text-navy-900">Pickup</div>
+        <div>
+          <label id="address-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Pickup Street Address *</label>
+          <input type="text" id="pickup_address" required placeholder="e.g. 24 Sandgate Road" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-gold-500">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label id="city-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Pickup City / Town *</label>
+            <input type="text" id="pickup_city" required value="Folkestone" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-gold-500">
+          </div>
+          <div>
+            <label id="postcode-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Pickup Postcode *</label>
+            <input type="text" id="pickup_postcode" required placeholder="CT20 1DP" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-navy-900 text-white rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-300">Fixed Total Fare</div>
+            <div id="price-breakdown" class="text-[11px] text-gold-400 mt-0.5 leading-snug">Select a destination</div>
+          </div>
+          <div id="total-price" class="text-2xl font-black text-white whitespace-nowrap ml-3">£0</div>
+        </div>
+        <div id="fees-list" class="hidden pt-2 border-t border-white/10 text-[11px] text-slate-200 space-y-1"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label id="date-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Pickup Date *</label>
+          <input type="date" id="pickup_date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none focus:ring-2 focus:ring-gold-500">
+        </div>
+        <div>
+          <label id="time-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Pickup Time *</label>
+          <input type="time" id="pickup_time" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none focus:ring-2 focus:ring-gold-500">
+        </div>
+      </div>
+      <p id="time-hint" class="text-[11px] text-slate-500 -mt-2">Online bookings require at least 12 hours advance notice.</p>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Passengers</label>
+          <select id="passengers" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none">
+            <option value="1">1 Passenger</option>
+            <option value="2" selected>2 Passengers</option>
+            <option value="3">3 Passengers</option>
+            <option value="4">4 Passengers</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Suitcases</label>
+          <select id="luggage" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none">
+            <option value="0">0 Suitcases</option>
+            <option value="1">1 Suitcase</option>
+            <option value="2" selected>2 Suitcases</option>
+            <option value="3">3 Suitcases</option>
+            <option value="4">4 Suitcases</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 pt-2 border-t border-slate-100">
+        <input type="text" id="customer_name" required placeholder="Full Name *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-gold-500">
+        <div class="grid grid-cols-2 gap-2.5">
+          <input type="tel" id="customer_phone" required placeholder="Mobile Phone *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-gold-500">
+          <input type="email" id="customer_email" required placeholder="Email *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-gold-500">
+        </div>
+        <div>
+          <label id="flight-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Flight Number (Optional)</label>
+          <input type="text" id="flight_number" placeholder="Flight Number (Optional, e.g. BA2740)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
+        </div>
+      </div>
+
+      <button type="submit" id="submit-btn" class="w-full py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-extrabold text-sm shadow-lg transition-all active:scale-95">
+        Confirm Booking
+      </button>
+      <p id="payment-policy-note" class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5 font-semibold text-center">
+        Card payment via Stripe is required after operator acceptance. Free cancellation up to 6 hours before pickup (100% refund). Within 6 hours of pickup: no refund (0%).
+      </p>
+    </form>
   </main>
 
   <script>
-    const FT_RTDB_URL = 'https://fat-booking-manager-default-rtdb.europe-west1.firebasedatabase.app';
-    const FT_SOURCE_SITE = 'folkestonetransfers.com';
-    const FT_BUSINESS_WA = '447700900000';
+    const API_BASE = 'https://ft-api.nicumarcu15.workers.dev';
+    const WHATSAPP_NUMBER = '447386966115';
+    const MEET_AND_GREET_FEE = 14;
+    const DARTFORD_FEE_GBP = 7;
+    const CONGESTION_CHARGE_GBP = 18;
+    const MIN_ADVANCE_MS = 12 * 60 * 60 * 1000;
+    const FREE_CANCEL_MS = 6 * 60 * 60 * 1000;
+    const LONDON_ZONES_WITH_DARTFORD = new Set(['LON_C', 'LON_N', 'LON_E']);
+    const LONDON_CONGESTION_ZONES = new Set(['LON_C']);
+    const HOSPITAL_CODES = new Set(['WHH', 'BHD', 'KCH']);
 
-    const FT_WEB_BOOKINGS_KEY = 'ft_web_bookings_v1';
-    const FT_OPERATOR_JOBS_KEY = 'ft_operator_jobs_v1';
-
-    const AIRPORT_PRESETS = [
-      { key: 'lgw_n', label: 'Gatwick North', dropoff: 'Gatwick Airport (LGW) (North Terminal), UK', base: 116, dropFee: 10, extras: 0 },
-      { key: 'lgw_s', label: 'Gatwick South', dropoff: 'Gatwick Airport (LGW) (South Terminal), UK', base: 116, dropFee: 10, extras: 0 },
-      { key: 'lhr_t5', label: 'Heathrow T5', dropoff: 'Heathrow Airport (LHR) (Terminal 5), UK', base: 160, dropFee: 7, extras: 0 },
-      { key: 'lhr_t234', label: 'Heathrow T2/T3/T4', dropoff: 'Heathrow Airport (LHR) (Terminal 2/3/4), UK', base: 160, dropFee: 7, extras: 0 },
-      { key: 'stn', label: 'Stansted', dropoff: 'Stansted Airport (STN), UK', base: 155, dropFee: 7, extras: 3 },
-      { key: 'ltn', label: 'Luton', dropoff: 'Luton Airport (LTN), UK', base: 175, dropFee: 7, extras: 3 },
-      { key: 'lcy', label: 'London City', dropoff: 'London City Airport (LCY), UK', base: 145, dropFee: 0, extras: 3 }
+    const FALLBACK_FARES = [
+      { code: 'LON_S', category: 'london', name: 'London South', estate_fare: 100, dropoff_fee: 0, dartford_fee: 0 },
+      { code: 'LON_E', category: 'london', name: 'London East', estate_fare: 115, dropoff_fee: 0, dartford_fee: 7 },
+      { code: 'LON_W', category: 'london', name: 'London West', estate_fare: 120, dropoff_fee: 0, dartford_fee: 0 },
+      { code: 'LON_N', category: 'london', name: 'London North', estate_fare: 130, dropoff_fee: 0, dartford_fee: 7 },
+      { code: 'LON_C', category: 'london', name: 'London Central', estate_fare: 135, dropoff_fee: 0, dartford_fee: 7 },
+      { code: 'WHH', category: 'hospital', name: 'William Harvey Hospital (Ashford)', estate_fare: 26, dropoff_fee: 0, dartford_fee: 0 },
+      { code: 'BHD', category: 'hospital', name: 'Buckland Hospital (Dover)', estate_fare: 18, dropoff_fee: 0, dartford_fee: 0 },
+      { code: 'KCH', category: 'hospital', name: 'Kent and Canterbury Hospital', estate_fare: 30, dropoff_fee: 0, dartford_fee: 0 }
     ];
 
-    let selectedFare = { ...AIRPORT_PRESETS[0] };
-    document.getElementById('headerWa').href = `https://wa.me/${FT_BUSINESS_WA}`;
+    let faresMap = {};
+    let orderedFares = [];
+    let bookingDirection = 'from_folkestone';
+    let soundEnabled = true;
+    let trackedRef = String(localStorage.getItem('ft_last_ref') || '').trim().toUpperCase();
+    let lastKnownStatus = null;
+    let currentTrackedBooking = null;
+    let trackTimer = null;
+    let bannerTimer = null;
 
-    const dtInput = document.getElementById('fPickupAt');
-    dtInput.value = new Date(Date.now() + 24 * 3600e3).toISOString().slice(0, 16);
+    const TERMINALS_BY_DEST = {
+      LHR: ['Terminal 2', 'Terminal 3', 'Terminal 4', 'Terminal 5'],
+      LGW: ['North Terminal', 'South Terminal'],
+      STN: ['Main Terminal'],
+      LTN: ['Main Terminal'],
+      LCY: ['Main Terminal']
+    };
 
-    function renderPresets() {
-      const bar = document.getElementById('presetBar');
-      bar.innerHTML = AIRPORT_PRESETS.map(p => `
-        <button type="button" class="chip ${p.key === selectedFare.key ? 'active' : ''}" data-key="${p.key}">${p.label}</button>
-      `).join('');
-      bar.querySelectorAll('.chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const found = AIRPORT_PRESETS.find(x => x.key === btn.dataset.key);
-          if (!found) return;
-          selectedFare = { ...found };
-          document.getElementById('fDropoff').value = found.dropoff;
-          renderPresets();
-          renderSummary();
-        });
-      });
+    const STATUS_MESSAGES = {
+      Pending: 'Waiting for operator confirmation.',
+      Accepted: 'Your booking has been accepted. Complete card payment to confirm.',
+      'Driver Arrived': 'Your driver has arrived at the pickup point.',
+      'Passenger on Board': 'Transfer in progress.',
+      Completed: 'Transfer completed. Thank you for riding with us.',
+      Cancelled: 'This booking was cancelled.'
+    };
+
+    const STATUS_BADGE_CLASSES = {
+      Pending: 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-amber-100 text-amber-800 border-amber-200',
+      Accepted: 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-blue-100 text-blue-800 border-blue-200',
+      'Driver Arrived': 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-purple-100 text-purple-800 border-purple-200',
+      'Passenger on Board': 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-indigo-100 text-indigo-800 border-indigo-200',
+      Completed: 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-emerald-100 text-emerald-800 border-emerald-200',
+      Cancelled: 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-rose-100 text-rose-800 border-rose-200'
+    };
+
+    function formatGBP(amount) {
+      const n = Number(amount || 0);
+      return Number.isInteger(n) ? `£${n}` : `£${n.toFixed(2)}`;
     }
 
-    function renderSummary() {
-      const total = Number(selectedFare.base) + Number(selectedFare.dropFee) + Number(selectedFare.extras);
-      document.getElementById('sumBase').textContent = `£${selectedFare.base}`;
-      document.getElementById('sumDrop').textContent = `£${selectedFare.dropFee}`;
-      document.getElementById('sumExtras').textContent = `£${selectedFare.extras}`;
-      document.getElementById('sumTotal').textContent = `£${total}`;
+    function getSortRank(fare) {
+      const code = String(fare?.code || '').trim().toUpperCase();
+      const cat = String(fare?.category || '').trim().toLowerCase();
+      const name = String(fare?.name || '').toLowerCase();
+
+      if (
+        cat === 'airport' ||
+        ['LHR', 'LGW', 'STN', 'LTN', 'LCY', 'HEATHROW', 'GATWICK', 'STANSTED', 'LUTON', 'LONDONCITY'].includes(code) ||
+        /heathrow|gatwick|stansted|luton|london city|airport/.test(name)
+      ) return 1;
+
+      if (cat === 'london' || code.startsWith('LON_') || name.startsWith('london ')) return 2;
+      if (cat === 'hospital' || ['WHH', 'BHD', 'KCH'].includes(code) || name.includes('hospital')) return 3;
+      return 4;
     }
 
-    function formatDisplayDate(dtVal) {
-      if (!dtVal) return '';
-      const d = new Date(dtVal);
-      if (isNaN(d.getTime())) return dtVal.replace('T', ' ');
-      return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    function getTerminalsForFare(code, fare) {
+      const upperCode = String(code || '').trim().toUpperCase();
+      if (TERMINALS_BY_DEST[upperCode]) return TERMINALS_BY_DEST[upperCode];
+
+      const name = String(fare?.name || code || '').toLowerCase();
+      if (name.includes('heathrow') || upperCode.includes('LHR')) return TERMINALS_BY_DEST.LHR;
+      if (name.includes('gatwick') || upperCode.includes('LGW')) return TERMINALS_BY_DEST.LGW;
+      if (name.includes('stansted') || upperCode.includes('STN')) return TERMINALS_BY_DEST.STN;
+      if (name.includes('luton') || upperCode.includes('LTN')) return TERMINALS_BY_DEST.LTN;
+      if (name.includes('london city') || name.includes('city airport') || upperCode.includes('LCY')) return TERMINALS_BY_DEST.LCY;
+      return [];
     }
 
-    async function pushToFirebase(payload) {
-      if (!FT_RTDB_URL) return false;
+    function isAirportFare(code, fare) {
+      return getTerminalsForFare(code, fare).length > 0;
+    }
+
+    function isHospitalFare(code, fare) {
+      const upperCode = String(code || '').trim().toUpperCase();
+      const cat = String(fare?.category || '').trim().toLowerCase();
+      const name = String(fare?.name || '').toLowerCase();
+      return cat === 'hospital' || HOSPITAL_CODES.has(upperCode) || name.includes('hospital');
+    }
+
+    function requiresManualZoneAddress(code, fare) {
+      if (!code && !fare) return false;
+      return !isAirportFare(code, fare) && !isHospitalFare(code, fare);
+    }
+
+    function parseZoneAddressFromRaw(rawAddress) {
+      const text = String(rawAddress || '');
+      const match = text.match(/\[LON_ZONE:\s*([^\]]+)\]/i);
+      const zoneAddress = match ? match[1].trim() : '';
+      const cleaned = text
+        .replace(/\[TO FOLKESTONE\]\s*/i, '')
+        .replace(/\[LON_ZONE:\s*[^\]]+\]\s*/i, '')
+        .trim();
+      return { zoneAddress, cleaned };
+    }
+
+    function isAirportPickupBooking(booking) {
+      return Boolean(booking);
+    }
+
+    function getTunnelLabel(code, fare) {
+      const upperCode = String(code || '').trim().toUpperCase();
+      const name = String(fare?.name || code || '').toLowerCase();
+      if (upperCode.includes('LCY') || name.includes('london city') || name.includes('city airport')) {
+        return 'Silvertown Tunnel';
+      }
+      return 'Dartford Crossing';
+    }
+
+    function getMinutesToTunnel(code, direction) {
+      const upper = String(code || '').trim().toUpperCase();
+      if (direction === 'from_folkestone') {
+        if (upper.includes('LCY') || upper.includes('LONDONCITY')) return 75;
+        return 45;
+      }
+      if (upper.includes('LTN') || upper.includes('LUTON')) return 60;
+      if (upper.includes('STN') || upper.includes('STANSTED')) return 45;
+      if (upper.includes('LCY') || upper.includes('LONDONCITY')) return 35;
+      if (upper.includes('LON_N')) return 45;
+      if (upper.includes('LON_C')) return 40;
+      if (upper.includes('LON_E')) return 25;
+      return 45;
+    }
+
+    function getMinutesToCongestionZone(code, direction) {
+      const upper = String(code || '').trim().toUpperCase();
+      if (direction === 'from_folkestone') {
+        return upper === 'LON_C' ? 95 : 0;
+      }
+      return upper === 'LON_C' ? 15 : 0;
+    }
+
+    function getEstimatedUkTimeParts(dateStr, timeStr, offsetMinutes = 0) {
+      if (!dateStr || !timeStr) return null;
+      const d = new Date(`${dateStr}T${timeStr}`);
+      if (Number.isNaN(d.getTime())) return null;
+      const adjusted = new Date(d.getTime() + Number(offsetMinutes || 0) * 60 * 1000);
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/London',
+        weekday: 'short',
+        hour: '2-digit',
+        hour12: false
+      }).formatToParts(adjusted);
+      const weekday = parts.find((p) => p.type === 'weekday')?.value;
+      const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? -1);
+      return { weekday, hour };
+    }
+
+    function isTunnelActive(dateStr, timeStr, code, direction) {
+      const parts = getEstimatedUkTimeParts(dateStr, timeStr, getMinutesToTunnel(code, direction));
+      if (!parts) return true;
+      return parts.hour >= 6 && parts.hour < 22;
+    }
+
+    function isCongestionActive(dateStr, timeStr, code = 'LON_C', direction = 'from_folkestone') {
+      const parts = getEstimatedUkTimeParts(dateStr, timeStr, getMinutesToCongestionZone(code, direction));
+      if (!parts) return false;
+      if (parts.weekday === 'Sat' || parts.weekday === 'Sun') {
+        return parts.hour >= 12 && parts.hour < 18;
+      }
+      return parts.hour >= 7 && parts.hour < 18;
+    }
+
+    function calculateBreakdown(code, fare, direction) {
+      if (!fare) return null;
+      const upperCode = String(code || fare.code || '').trim().toUpperCase();
+      const base = Number(fare.estate_fare || 0);
+      const airport = isAirportFare(code, fare);
+      const dropoff = (direction === 'to_folkestone' && airport) ? 0 : Number(fare.dropoff_fee || 0);
+      const dateVal = document.getElementById('pickup_date')?.value || '';
+      const timeVal = document.getElementById('pickup_time')?.value || '';
+
+      const rawTunnel = Math.max(
+        Number(fare.dartford_fee || 0),
+        LONDON_ZONES_WITH_DARTFORD.has(upperCode) ? DARTFORD_FEE_GBP : 0
+      );
+      const tunnel = (rawTunnel > 0 && isTunnelActive(dateVal, timeVal, code, direction))
+        ? rawTunnel
+        : 0;
+
+      const congestion =
+        LONDON_CONGESTION_ZONES.has(upperCode) && isCongestionActive(dateVal, timeVal, code, direction)
+          ? CONGESTION_CHARGE_GBP
+          : 0;
+      const meetAndGreet = (direction === 'to_folkestone' && airport) ? MEET_AND_GREET_FEE : 0;
+      const total = Number((base + dropoff + tunnel + congestion + meetAndGreet).toFixed(2));
+      return { base, dropoff, tunnel, congestion, meetAndGreet, total, airport, tunnelLabel: getTunnelLabel(code, fare) };
+    }
+
+    function getCancellationWindowInfo(booking) {
+      const pickupMs = new Date(booking?.pickup_datetime || '').getTime();
+      if (!Number.isFinite(pickupMs)) {
+        return { canSelfCancel: false, hoursLeft: null };
+      }
+      const diffMs = pickupMs - Date.now();
+      return {
+        canSelfCancel: diffMs >= FREE_CANCEL_MS,
+        hoursLeft: diffMs / (60 * 60 * 1000)
+      };
+    }
+
+    function renderCancelBookingBox(booking) {
+      const menuBtn = document.getElementById('menu-cancel-btn');
+      if (!menuBtn) return;
+
+      if (!booking) {
+        menuBtn.classList.add('hidden');
+        return;
+      }
+
+      const status = String(booking.status || 'Pending');
+      if (status === 'Cancelled' || status === 'Completed' || status === 'Passenger on Board') {
+        menuBtn.classList.add('hidden');
+        return;
+      }
+
+      menuBtn.classList.remove('hidden');
+      const win = getCancellationWindowInfo(booking);
+      menuBtn.innerHTML = win.canSelfCancel
+        ? '<span>✖️</span><span>Cancel Booking (Free)</span>'
+        : '<span>🔒</span><span>Cancel Locked (&lt; 6h · 0% Refund)</span>';
+    }
+
+    function openCancelFromMenu() {
+      closeSideMenu();
+      handleClientCancelBooking();
+    }
+
+    async function handleClientCancelBooking() {
+      const booking = currentTrackedBooking;
+      if (!booking?.ref) return;
+
+      const win = getCancellationWindowInfo(booking);
+      if (!win.canSelfCancel) {
+        alert('Free self-cancellation closes 6 hours before pickup. Cancellations within 6 hours are non-refundable (0% refund).');
+        return;
+      }
+
+      const confirmed = confirm(
+        `Cancel ${booking.ref}? More than 6 hours before pickup: 100% refund. Within 6 hours of pickup: no refund (0%).`
+      );
+      if (!confirmed) return;
+
+      const menuBtn = document.getElementById('menu-cancel-btn');
+      if (menuBtn) {
+        menuBtn.disabled = true;
+        menuBtn.innerHTML = '<span>⏳</span><span>Cancelling...</span>';
+      }
+
       try {
-        const res = await fetch(`${FT_RTDB_URL}/bookings/${encodeURIComponent(payload.id)}.json`, {
-          method: 'PUT',
+        const res = await fetch(`${API_BASE}/api/bookings/${encodeURIComponent(booking.ref)}/cancel`, {
+          method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...payload, updatedAt: Date.now() })
+          body: JSON.stringify({ reason: 'client_cancelled_over_6h' })
         });
-        return res.ok;
-      } catch {
-        return false;
+        const data = await res.json();
+        if (!res.ok || !data?.ok) {
+          throw new Error(data?.error || 'Could not cancel booking.');
+        }
+        await checkTrackedBooking(true);
+      } catch (err) {
+        alert(err.message || 'Cancellation failed.');
+        renderCancelBookingBox(booking);
+      } finally {
+        if (menuBtn) menuBtn.disabled = false;
       }
     }
 
-    document.getElementById('bookingForm').addEventListener('submit', async e => {
+    function getClientHistory() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem('ft_client_history') || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveClientHistoryItem(booking) {
+      if (!booking?.ref) return;
+      const status = String(booking.status || '');
+      if (status !== 'Completed' && status !== 'Cancelled') return;
+
+      const cleanRef = String(booking.ref).trim().toUpperCase();
+      const isToFolkestone = String(booking.pickup_address || '').includes('[TO FOLKESTONE]') || booking.direction === 'to_folkestone';
+      const { zoneAddress, cleaned } = parseZoneAddressFromRaw(booking.pickup_address);
+      const fullAddress = [cleaned, booking.pickup_city || '', booking.pickup_postcode || ''].filter(Boolean).join(', ') || '-';
+      const cleanTerminal = String(booking.terminal || '').replace(/^PICKUP\s*\((.+)\)$/i, '$1').trim();
+      const zoneBase = `${booking.destination_name || booking.destination_code || '-'}${cleanTerminal && cleanTerminal !== 'N/A' ? ` (${cleanTerminal})` : ''}`;
+      const zoneLabel = zoneAddress ? `${zoneBase} — ${zoneAddress}` : zoneBase;
+      const route = isToFolkestone ? `${zoneLabel} → ${fullAddress}` : `${fullAddress} → ${zoneLabel}`;
+
+      const item = {
+        ref: cleanRef,
+        status,
+        route,
+        pickup_datetime: booking.pickup_datetime || '',
+        total_price: Number(booking.total_price || 0),
+        saved_at: new Date().toISOString()
+      };
+
+      const list = getClientHistory().filter((x) => x.ref !== cleanRef);
+      list.unshift(item);
+      localStorage.setItem('ft_client_history', JSON.stringify(list.slice(0, 30)));
+      updateHistoryCountBadge();
+    }
+
+    function clearClientHistory() {
+      if (!confirm('Clear your saved trip history on this device?')) return;
+      localStorage.removeItem('ft_client_history');
+      updateHistoryCountBadge();
+      renderClientHistory();
+    }
+
+    function updateHistoryCountBadge() {
+      const badge = document.getElementById('menu-history-count');
+      if (!badge) return;
+      badge.textContent = String(getClientHistory().length);
+    }
+
+    function renderClientHistory() {
+      const el = document.getElementById('history-list-view');
+      if (!el) return;
+      const list = getClientHistory();
+      updateHistoryCountBadge();
+
+      if (!list.length) {
+        el.innerHTML = '<div class="py-6 text-center text-slate-400">No completed trips yet.</div>';
+        return;
+      }
+
+      el.innerHTML = list.map((item) => {
+        const dt = item.pickup_datetime
+          ? new Date(item.pickup_datetime).toLocaleString('en-GB', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            })
+          : '—';
+        const badgeClass = item.status === 'Completed'
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          : 'bg-rose-100 text-rose-800 border-rose-200';
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-black text-navy-900">${item.ref}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}">${item.status}</span>
+            </div>
+            <div class="text-[11px] font-semibold text-slate-700">${item.route}</div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+              <span>${dt}</span>
+              <span class="font-black text-navy-900">${formatGBP(item.total_price)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateZoneAddressFields(code, fare) {
+      const wrap = document.getElementById('zone-address-wrap');
+      const addrInput = document.getElementById('zone_street_address');
+      const cityInput = document.getElementById('zone_city');
+      const pcInput = document.getElementById('zone_postcode');
+      const addrLabel = document.getElementById('zone-address-label');
+      const cityLabel = document.getElementById('zone-city-label');
+      const pcLabel = document.getElementById('zone-postcode-label');
+      if (!wrap || !addrInput || !cityInput || !pcInput) return;
+
+      const needsManual = requiresManualZoneAddress(code, fare);
+      if (needsManual) {
+        wrap.classList.remove('hidden');
+        addrInput.required = true;
+        cityInput.required = true;
+        pcInput.required = true;
+        const sideLabel = bookingDirection === 'to_folkestone' ? 'Pickup' : 'Drop-off';
+        if (addrLabel) addrLabel.textContent = `${fare?.name || 'London'} ${sideLabel} Street Address *`;
+        if (cityLabel) cityLabel.textContent = `Area / Borough *`;
+        if (pcLabel) pcLabel.textContent = `${fare?.name || 'London'} Postcode *`;
+      } else {
+        wrap.classList.add('hidden');
+        addrInput.required = false;
+        cityInput.required = false;
+        pcInput.required = false;
+        addrInput.value = '';
+        cityInput.value = '';
+        pcInput.value = '';
+      }
+    }
+
+    function setDirection(dir) {
+      bookingDirection = dir === 'to_folkestone' ? 'to_folkestone' : 'from_folkestone';
+      const btnFrom = document.getElementById('dir-from-folkestone');
+      const btnTo = document.getElementById('dir-to-folkestone');
+
+      if (btnFrom && btnTo) {
+        if (bookingDirection === 'from_folkestone') {
+          btnFrom.className = 'py-2.5 px-2 rounded-xl text-xs font-extrabold bg-navy-900 text-white shadow-sm transition';
+          btnTo.className = 'py-2.5 px-2 rounded-xl text-xs font-extrabold text-slate-600 hover:text-navy-900 transition';
+        } else {
+          btnTo.className = 'py-2.5 px-2 rounded-xl text-xs font-extrabold bg-navy-900 text-white shadow-sm transition';
+          btnFrom.className = 'py-2.5 px-2 rounded-xl text-xs font-extrabold text-slate-600 hover:text-navy-900 transition';
+        }
+      }
+
+      const secAirport = document.getElementById('section-airport');
+      const secAddress = document.getElementById('section-address');
+      const errorBox = document.getElementById('error-box');
+      if (secAirport && secAddress && errorBox && errorBox.parentNode) {
+        if (bookingDirection === 'to_folkestone') {
+          errorBox.after(secAirport);
+          secAirport.after(secAddress);
+        } else {
+          errorBox.after(secAddress);
+          secAddress.after(secAirport);
+        }
+      }
+
+      const subtitle = document.getElementById('form-subtitle');
+      const airportBadge = document.getElementById('airport-section-badge');
+      const addressBadge = document.getElementById('address-section-badge');
+      const destLabel = document.getElementById('dest-label');
+      const terminalLabel = document.getElementById('terminal-label');
+      const addrLabel = document.getElementById('address-label');
+      const cityLabel = document.getElementById('city-label');
+      const postcodeLabel = document.getElementById('postcode-label');
+      const dateLabel = document.getElementById('date-label');
+      const timeLabel = document.getElementById('time-label');
+      const timeHint = document.getElementById('time-hint');
+      const flightLabel = document.getElementById('flight-label');
+      const flightInput = document.getElementById('flight_number');
+      const submitBtn = document.getElementById('submit-btn');
+      const policyNote = document.getElementById('payment-policy-note');
+
+      const code = document.getElementById('destination')?.value || '';
+      const fare = faresMap[code];
+      const airportSelected = isAirportFare(code, fare);
+
+      if (bookingDirection === 'to_folkestone') {
+        if (subtitle) subtitle.textContent = 'Pickup at airport, London, or hospital → Drop-off in Folkestone';
+        if (airportBadge) airportBadge.textContent = 'Pickup';
+        if (addressBadge) addressBadge.textContent = 'Drop-off';
+        if (destLabel) destLabel.textContent = 'Pickup Airport / Location *';
+        if (terminalLabel) terminalLabel.textContent = 'Arrival Terminal *';
+        if (addrLabel) addrLabel.textContent = 'Drop-off Street Address (Folkestone) *';
+        if (cityLabel) cityLabel.textContent = 'Drop-off City / Town *';
+        if (postcodeLabel) postcodeLabel.textContent = 'Drop-off Postcode *';
+        if (dateLabel) dateLabel.textContent = airportSelected ? 'Flight Landing Date *' : 'Pickup Date *';
+        if (timeLabel) timeLabel.textContent = airportSelected ? 'Flight Landing Time *' : 'Pickup Time *';
+        if (timeHint) timeHint.textContent = airportSelected
+          ? 'Minimum 12 hours notice. Includes £14 Meet & Greet and flight monitoring.'
+          : 'Online bookings require at least 12 hours advance notice.';
+        if (flightLabel) flightLabel.textContent = airportSelected ? 'Flight Number (Required for Airport Pickup) *' : 'Flight Number (Optional)';
+        if (flightInput) {
+          flightInput.required = airportSelected;
+          flightInput.placeholder = airportSelected ? 'e.g. BA2740 (Required)' : 'Flight Number (Optional)';
+        }
+        if (submitBtn && !submitBtn.disabled) {
+          submitBtn.textContent = 'Request Pickup';
+        }
+      } else {
+        if (subtitle) subtitle.textContent = 'Pickup in Folkestone → Drop-off at airport, London, or hospital';
+        if (addressBadge) addressBadge.textContent = 'Pickup';
+        if (airportBadge) airportBadge.textContent = 'Drop-off';
+        if (destLabel) destLabel.textContent = 'Drop-off Airport / Destination *';
+        if (terminalLabel) terminalLabel.textContent = 'Airport Terminal *';
+        if (addrLabel) addrLabel.textContent = 'Pickup Street Address (Folkestone) *';
+        if (cityLabel) cityLabel.textContent = 'Pickup City / Town *';
+        if (postcodeLabel) postcodeLabel.textContent = 'Pickup Postcode *';
+        if (dateLabel) dateLabel.textContent = 'Pickup Date *';
+        if (timeLabel) timeLabel.textContent = 'Pickup Time *';
+        if (timeHint) timeHint.textContent = 'Online bookings require at least 12 hours advance notice.';
+        if (flightLabel) flightLabel.textContent = 'Flight Number (Optional)';
+        if (flightInput) {
+          flightInput.required = false;
+          flightInput.placeholder = 'Flight Number (Optional, e.g. BA2740)';
+        }
+        if (submitBtn && !submitBtn.disabled) submitBtn.textContent = 'Confirm Booking';
+      }
+
+      policyNote?.classList.remove('hidden');
+      updateTerminalOptions(code);
+      updateZoneAddressFields(code, fare);
+      refreshDestinationOptionLabels();
+      updatePriceBox();
+    }
+
+    function openSideMenu() {
+      document.getElementById('menu-backdrop')?.classList.remove('hidden');
+      document.getElementById('side-menu')?.classList.remove('-translate-x-full');
+      updateHistoryCountBadge();
+      renderMyBookingsBar();
+      renderCancelBookingBox(currentTrackedBooking);
+    }
+
+    function closeSideMenu() {
+      document.getElementById('menu-backdrop')?.classList.add('hidden');
+      document.getElementById('side-menu')?.classList.add('-translate-x-full');
+    }
+
+    function navTo(section) {
+      closeSideMenu();
+      if (section === 'book') closeSubViews();
+      else if (section === 'track') openTrackView();
+      else if (section === 'history') openHistoryView();
+      else if (section === 'fares') openFaresView();
+    }
+
+    function openHistoryView() {
+      document.getElementById('booking-form').classList.add('hidden');
+      document.getElementById('track-card').classList.add('hidden');
+      document.getElementById('fares-card').classList.add('hidden');
+      document.getElementById('history-card').classList.remove('hidden');
+      renderMyBookingsBar();
+      renderClientHistory();
+    }
+
+    function openFaresView() {
+      document.getElementById('booking-form').classList.add('hidden');
+      document.getElementById('track-card').classList.add('hidden');
+      document.getElementById('history-card').classList.add('hidden');
+      document.getElementById('fares-card').classList.remove('hidden');
+      renderMyBookingsBar();
+      renderFaresList();
+    }
+
+    function closeSubViews() {
+      document.getElementById('track-card').classList.add('hidden');
+      document.getElementById('fares-card').classList.add('hidden');
+      document.getElementById('history-card').classList.add('hidden');
+      document.getElementById('booking-form').classList.remove('hidden');
+      renderMyBookingsBar();
+    }
+
+    function renderFaresList() {
+      const el = document.getElementById('fares-list-view');
+      if (!el) return;
+      if (!orderedFares.length) {
+        el.innerHTML = '<div class="py-4 text-center text-slate-400">Fares not loaded yet.</div>';
+        return;
+      }
+
+      el.innerHTML = orderedFares.map((fare) => {
+        const calc = calculateBreakdown(fare.code, fare, 'from_folkestone');
+        const notes = [];
+        if (calc.dropoff > 0) notes.push(`Drop-off ${formatGBP(calc.dropoff)}`);
+        if (calc.tunnel > 0) notes.push(`${calc.tunnelLabel} ${formatGBP(calc.tunnel)} (06–22 UK est.)`);
+        if (String(fare.code || '').toUpperCase() === 'LON_C') notes.push('Congestion £18 (Mon–Fri 07–18, Sat–Sun 12–18 UK est.)');
+        if (calc.airport) notes.push(`${formatGBP(MEET_AND_GREET_FEE)} Meet & Greet on pickup`);
+        return `
+          <div class="py-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-navy-900">${fare.name}</div>
+              <div class="text-[11px] text-slate-500">${notes.length ? notes.join(' · ') : 'Fixed fare (up to 4 pax)'}</div>
+            </div>
+            <div class="text-sm font-black text-navy-900 whitespace-nowrap">${formatGBP(calc.total)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getSavedRefs() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem('ft_saved_refs') || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveBookingRef(ref, destinationName = '') {
+      if (!ref) return;
+      const cleanRef = String(ref).trim().toUpperCase();
+      trackedRef = cleanRef;
+      localStorage.setItem('ft_last_ref', cleanRef);
+      const list = getSavedRefs().filter((item) => item.ref !== cleanRef);
+      list.unshift({ ref: cleanRef, dest: destinationName });
+      localStorage.setItem('ft_saved_refs', JSON.stringify(list.slice(0, 5)));
+      renderMyBookingsBar();
+    }
+
+    function renderMyBookingsBar() {
+      const bar = document.getElementById('my-bookings-bar');
+      const container = document.getElementById('my-bookings-list');
+      const menuList = document.getElementById('menu-bookings-list');
+
+      const refs = getSavedRefs();
+      if (!refs.length && trackedRef) refs.push({ ref: trackedRef, dest: '' });
+
+      if (menuList) {
+        menuList.innerHTML = refs.length
+          ? refs.map((item) => `
+              <button type="button" onclick="closeSideMenu(); openTrackView('${item.ref}')" class="w-full text-left px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-navy-900">
+                📍 ${item.ref}${item.dest ? ` · ${item.dest}` : ''}
+              </button>
+            `).join('')
+          : '<div class="text-xs text-slate-400">No bookings yet.</div>';
+      }
+
+      if (!bar || !container) return;
+      const formHidden = document.getElementById('booking-form')?.classList.contains('hidden');
+      if (!refs.length || formHidden) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      container.innerHTML = refs.map((item) => `
+        <button type="button" onclick="openTrackView('${item.ref}')" class="px-3 py-1.5 rounded-xl bg-navy-900/5 hover:bg-navy-900/10 border border-slate-200 text-xs font-extrabold text-navy-900">
+          📍 ${item.ref}${item.dest ? ` · ${item.dest}` : ''}
+        </button>
+      `).join('');
+    }
+
+    function dismissStatusBanner() {
+      clearTimeout(bannerTimer);
+      document.getElementById('global-status-banner')?.classList.add('hidden');
+    }
+
+    function showGlobalStatusBanner(ref, status) {
+      const banner = document.getElementById('global-status-banner');
+      const textEl = document.getElementById('global-status-text');
+      if (!banner || !textEl) return;
+      textEl.textContent = `🔔 ${ref}: ${status} — ${STATUS_MESSAGES[status] || ''}`;
+      banner.classList.remove('hidden');
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => banner.classList.add('hidden'), 8000);
+    }
+
+    function setApiStatus(state, text) {
+      const el = document.getElementById('api-status');
+      if (!el) return;
+      el.textContent = text;
+      el.className = state === 'live'
+        ? 'text-[10px] font-bold px-2 py-1 rounded-full bg-emerald-500/20 text-emerald-300'
+        : state === 'offline'
+          ? 'text-[10px] font-bold px-2 py-1 rounded-full bg-rose-500/20 text-rose-300'
+          : 'text-[10px] font-bold px-2 py-1 rounded-full bg-amber-500/20 text-amber-300';
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('error-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function clearError() {
+      document.getElementById('error-box')?.classList.add('hidden');
+    }
+
+    async function syncTrackedStatusNow(refOverride = null) {
+      const clean = String(refOverride || trackedRef || localStorage.getItem('ft_last_ref') || '').trim().toUpperCase();
+      if (!clean) return;
+      trackedRef = clean;
+      localStorage.setItem('ft_last_ref', clean);
+      const input = document.getElementById('track-ref-input');
+      if (input) input.value = clean;
+      await checkTrackedBooking(false);
+    }
+
+    function playStatusSound() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(880, now + 0.14);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.36);
+        setTimeout(() => ctx.close(), 500);
+      } catch (e) {
+        console.log('Audio blocked:', e);
+      }
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('client-sound-btn');
+      const menuBadge = document.getElementById('menu-sound-badge');
+      if (soundEnabled) {
+        if (btn) { btn.textContent = '🔔 On'; btn.className = 'bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-1.5 rounded-lg'; }
+        if (menuBadge) { menuBadge.textContent = '🔔 On'; menuBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]'; }
+        playStatusSound();
+      } else {
+        if (btn) { btn.textContent = '🔕 Off'; btn.className = 'bg-slate-200 text-slate-700 text-[10px] font-bold px-2.5 py-1.5 rounded-lg'; }
+        if (menuBadge) { menuBadge.textContent = '🔕 Off'; menuBadge.className = 'px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px]'; }
+      }
+    }
+
+    function updateTerminalOptions(code) {
+      const wrap = document.getElementById('terminal-wrap');
+      const select = document.getElementById('terminal');
+      if (!wrap || !select) return;
+      const fare = faresMap[code];
+      const list = getTerminalsForFare(code, fare);
+      if (list.length) {
+        wrap.classList.remove('hidden');
+        select.required = true;
+        select.innerHTML = '<option value="">Select Terminal *</option>';
+        for (const t of list) {
+          const opt = document.createElement('option');
+          opt.value = t;
+          opt.textContent = t;
+          select.appendChild(opt);
+        }
+      } else {
+        wrap.classList.add('hidden');
+        select.required = false;
+        select.innerHTML = '<option value="N/A" selected>N/A</option>';
+      }
+    }
+
+    function refreshDestinationOptionLabels() {
+      const select = document.getElementById('destination');
+      if (!select) return;
+      for (const opt of select.options) {
+        if (!opt.value || !faresMap[opt.value]) continue;
+        const fare = faresMap[opt.value];
+        const calc = calculateBreakdown(fare.code, fare, bookingDirection);
+        opt.textContent = `${fare.name} — ${formatGBP(calc.total)}`;
+      }
+    }
+
+    function updatePriceBox() {
+      const code = document.getElementById('destination')?.value || '';
+      const fare = faresMap[code];
+      const totalEl = document.getElementById('total-price');
+      const breakdownEl = document.getElementById('price-breakdown');
+      const feesListEl = document.getElementById('fees-list');
+      if (!fare) {
+        if (totalEl) totalEl.textContent = '£0';
+        if (breakdownEl) breakdownEl.textContent = 'Select a destination';
+        feesListEl?.classList.add('hidden');
+        return;
+      }
+
+      const calc = calculateBreakdown(code, fare, bookingDirection);
+      if (totalEl) totalEl.textContent = formatGBP(calc.total);
+      if (breakdownEl) breakdownEl.textContent = 'All required fees included';
+
+      if (feesListEl) {
+        const rows = [`<div class="flex justify-between"><span>Base fare</span><span class="font-bold">${formatGBP(calc.base)}</span></div>`];
+        if (calc.dropoff > 0) rows.push(`<div class="flex justify-between"><span>Airport drop-off fee</span><span class="font-bold">${formatGBP(calc.dropoff)}</span></div>`);
+        if (calc.tunnel > 0) rows.push(`<div class="flex justify-between"><span>${calc.tunnelLabel} (est. UK)</span><span class="font-bold">${formatGBP(calc.tunnel)}</span></div>`);
+        if (calc.congestion > 0) rows.push(`<div class="flex justify-between text-amber-300"><span>Congestion Charge (est. UK)</span><span class="font-bold">${formatGBP(calc.congestion)}</span></div>`);
+        if (calc.meetAndGreet > 0) rows.push(`<div class="flex justify-between text-gold-400"><span>Meet &amp; Greet (airport pickup)</span><span class="font-bold">${formatGBP(calc.meetAndGreet)}</span></div>`);
+        feesListEl.innerHTML = rows.join('');
+        feesListEl.classList.remove('hidden');
+      }
+    }
+
+    function populateFlatDestinations(rawList) {
+      faresMap = {};
+      const byCode = new Map();
+
+      for (const f of rawList) {
+        const code = String(f?.code || '').trim();
+        if (!code || code.toUpperCase() === 'ASH_INT') continue;
+        byCode.set(code.toUpperCase(), f);
+      }
+
+      for (const f of FALLBACK_FARES) {
+        const key = String(f.code).toUpperCase();
+        if (!byCode.has(key)) byCode.set(key, f);
+      }
+
+      orderedFares = Array.from(byCode.values()).sort((a, b) => {
+        const ra = getSortRank(a);
+        const rb = getSortRank(b);
+        if (ra !== rb) return ra - rb;
+        return String(a.name || '').localeCompare(String(b.name || ''));
+      });
+
+      const select = document.getElementById('destination');
+      if (select) {
+        const currentVal = select.value;
+        select.innerHTML = '<option value="">Select destination...</option>';
+        for (const fare of orderedFares) {
+          faresMap[fare.code] = fare;
+          const opt = document.createElement('option');
+          opt.value = fare.code;
+          const calc = calculateBreakdown(fare.code, fare, bookingDirection);
+          opt.textContent = `${fare.name} — ${formatGBP(calc.total)}`;
+          select.appendChild(opt);
+        }
+        if (currentVal && faresMap[currentVal]) select.value = currentVal;
+      }
+
+      setDirection(bookingDirection);
+      renderFaresList();
+    }
+
+    async function loadFares() {
+      setApiStatus('connecting', 'Connecting...');
+      try {
+        const res = await fetch(`${API_BASE}/api/fares`, { cache: 'no-store' });
+        const data = await res.json();
+        if (!res.ok || !data?.ok) throw new Error(data?.error || 'Failed to load fares');
+        const list = Array.isArray(data.fares) ? data.fares : [];
+        populateFlatDestinations(list);
+        setApiStatus('live', 'Live');
+      } catch (err) {
+        console.warn('loadFares error:', err);
+        populateFlatDestinations([]);
+        setApiStatus('offline', 'Offline');
+      }
+    }
+
+    function setMinPickupDateTime() {
+      const minDate = new Date(Date.now() + MIN_ADVANCE_MS);
+      const yyyy = minDate.getFullYear();
+      const mm = String(minDate.getMonth() + 1).padStart(2, '0');
+      const dd = String(minDate.getDate()).padStart(2, '0');
+      const dateInput = document.getElementById('pickup_date');
+      const timeInput = document.getElementById('pickup_time');
+      if (dateInput && !dateInput.value) {
+        dateInput.min = `${yyyy}-${mm}-${dd}`;
+        dateInput.value = `${yyyy}-${mm}-${dd}`;
+      }
+      if (timeInput && !timeInput.value) {
+        const hh = String(minDate.getHours()).padStart(2, '0');
+        const min = String(minDate.getMinutes()).padStart(2, '0');
+        timeInput.value = `${hh}:${min}`;
+      }
+    }
+
+    async function handleBookingSubmit(e) {
       e.preventDefault();
+      clearError();
 
-      const id = 'FT-' + String(Math.floor(10000 + Math.random() * 89999));
-      const pickup = document.getElementById('fPickup').value.trim();
-      const dropoff = document.getElementById('fDropoff').value.trim();
-      const pickupAt = document.getElementById('fPickupAt').value;
-      const flight = document.getElementById('fFlight').value.trim();
-      const pax = Math.min(4, Math.max(1, Number(document.getElementById('fPax').value || 1)));
-      const bags = Math.max(0, Number(document.getElementById('fBags').value || 0));
-      const passenger = document.getElementById('fName').value.trim();
-      const phone = document.getElementById('fPhone').value.trim();
-      const email = document.getElementById('fEmail').value.trim();
-      const note = document.getElementById('fNote').value.trim();
+      const destCode = document.getElementById('destination').value;
+      const fare = faresMap[destCode];
+      if (!fare) return showError('Please select a valid destination.');
 
-      const baseFare = Number(selectedFare.base || 0);
-      const dropoffFee = Number(selectedFare.dropFee || 0);
-      const extrasFee = Number(selectedFare.extras || 0);
-      const total = baseFare + dropoffFee + extrasFee;
-      const displayDate = formatDisplayDate(pickupAt);
-      const updatedAt = Date.now();
+      const calc = calculateBreakdown(destCode, fare, bookingDirection);
+      const isToFolkestone = bookingDirection === 'to_folkestone';
+      const terminalVal = document.getElementById('terminal').value || 'N/A';
+      const flightVal = document.getElementById('flight_number').value.trim().toUpperCase();
+      const pickupDate = document.getElementById('pickup_date').value;
+      const pickupTime = document.getElementById('pickup_time').value;
 
-      const operatorJob = {
-        id,
-        status: 'Pending',
-        tab: 'queue',
-        direction: 'to_airport',
-        sourceSite: FT_SOURCE_SITE,
-        pickupAt: pickupAt ? new Date(pickupAt).toISOString() : new Date().toISOString(),
-        displayDate,
-        baseFare,
-        dropoffFee,
-        extrasFee,
-        pickup,
-        dropoff,
-        passenger,
-        pax,
-        bags,
-        phone,
-        flight,
-        note: [note, email ? `Email: ${email}` : '', 'Estate max 4 pax'].filter(Boolean).join(' · '),
-        updatedAt
+      if (!pickupDate || !pickupTime) {
+        return showError('Please select both date and time.');
+      }
+
+      const pickupDateObj = new Date(`${pickupDate}T${pickupTime}`);
+      if (Number.isNaN(pickupDateObj.getTime())) {
+        return showError('Invalid date or time.');
+      }
+      if (pickupDateObj.getTime() < Date.now() + MIN_ADVANCE_MS - 60000) {
+        return showError('Online bookings require at least 12 hours advance notice.');
+      }
+
+      if (isToFolkestone && calc.airport) {
+        if (!terminalVal || terminalVal === 'N/A') {
+          return showError('Please select the arrival terminal for airport pickup.');
+        }
+        if (!flightVal) {
+          return showError('Flight number is required for airport pickups to Folkestone.');
+        }
+      }
+
+      let zoneFull = '';
+      if (requiresManualZoneAddress(destCode, fare)) {
+        const zoneAddr = document.getElementById('zone_street_address')?.value.trim() || '';
+        const zoneCity = document.getElementById('zone_city')?.value.trim() || '';
+        const zonePc = document.getElementById('zone_postcode')?.value.trim().toUpperCase() || '';
+        if (!zoneAddr || !zoneCity || !zonePc) {
+          return showError(`Please enter street address, area/borough, and postcode for ${fare.name}.`);
+        }
+        zoneFull = `${zoneAddr}, ${zoneCity}, ${zonePc}`;
+      }
+
+      const pickupIso = pickupDateObj.toISOString();
+
+      const rawAddress = document.getElementById('pickup_address').value.trim();
+      const rawCity = document.getElementById('pickup_city').value.trim() || 'Folkestone';
+      const rawPostcode = document.getElementById('pickup_postcode').value.trim().toUpperCase();
+
+      const prefixes = [];
+      if (isToFolkestone) prefixes.push('[TO FOLKESTONE]');
+      if (zoneFull) prefixes.push(`[LON_ZONE: ${zoneFull}]`);
+      const formattedPickupAddress = prefixes.length ? `${prefixes.join(' ')} ${rawAddress}` : rawAddress;
+
+      const payload = {
+        customer_name: document.getElementById('customer_name').value.trim(),
+        customer_phone: document.getElementById('customer_phone').value.trim(),
+        customer_email: document.getElementById('customer_email').value.trim(),
+        direction: bookingDirection,
+        payment_required: true,
+        payment_status: 'unpaid',
+        meet_and_greet_fee: calc.meetAndGreet,
+        pickup_address: formattedPickupAddress,
+        pickup_city: rawCity,
+        pickup_postcode: rawPostcode,
+        destination_code: destCode,
+        terminal: isToFolkestone && calc.airport ? `PICKUP (${terminalVal})` : terminalVal,
+        pickup_datetime: pickupIso,
+        passengers: Number(document.getElementById('passengers').value || 1),
+        luggage: Number(document.getElementById('luggage').value || 0),
+        flight_number: flightVal || null
       };
 
-      const webList = JSON.parse(localStorage.getItem(FT_WEB_BOOKINGS_KEY) || '[]');
-      webList.unshift({ ...operatorJob, email, totalFare: total, createdAt: new Date().toISOString() });
-      localStorage.setItem(FT_WEB_BOOKINGS_KEY, JSON.stringify(webList));
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
 
-      const opList = JSON.parse(localStorage.getItem(FT_OPERATOR_JOBS_KEY) || '[]');
-      opList.unshift(operatorJob);
-      localStorage.setItem(FT_OPERATOR_JOBS_KEY, JSON.stringify(opList));
+      try {
+        const res = await fetch(`${API_BASE}/api/bookings`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data?.ok) throw new Error(data?.error || 'Could not submit booking.');
 
-      const synced = await pushToFirebase(operatorJob);
+        lastKnownStatus = data.status || 'Pending';
+        saveBookingRef(data.ref, fare.name);
 
-      const waText = encodeURIComponent(
-        `New Booking ${id} (${FT_SOURCE_SITE})\n` +
-        `Passenger: ${passenger} (${pax} pax, ${bags} bags)\n` +
-        `Phone: ${phone}\n` +
-        `Pickup: ${pickup}\n` +
-        `Drop-off: ${dropoff}\n` +
-        `When: ${displayDate}\n` +
-        (flight ? `Flight: ${flight}\n` : '') +
-        `Fare: £${total} (Base £${baseFare} + Drop-off £${dropoffFee}${extrasFee ? ` + Extras £${extrasFee}` : ''})`
-      );
+        const zoneDesc = `${fare.name}${calc.airport ? ` (${terminalVal})` : ''}${zoneFull ? ` — ${zoneFull}` : ''}`;
+        const folkestoneDesc = `${rawAddress}, ${rawCity}, ${rawPostcode}`;
+        const routeText = isToFolkestone
+          ? `${zoneDesc} -> ${folkestoneDesc}`
+          : `${folkestoneDesc} -> ${zoneDesc}`;
 
-      const card = document.getElementById('confirmCard');
-      card.classList.add('open');
-      card.innerHTML = `
-        <div><span class="badge">${id}</span> <strong>Booking saved${synced ? ' &amp; synced to Firebase' : ' locally (offline fallback)'}</strong></div>
-        <p class="sub" style="margin:8px 0 0;color:#0f172a;">
-          ${pickup} → ${dropoff}<br />
-          ${displayDate} · ${pax} pax · ${bags} bags · <strong>£${total}</strong>
-        </p>
-        <div class="confirm-actions">
-          <a class="btn btn-green" target="_blank" rel="noopener" href="https://wa.me/${FT_BUSINESS_WA}?text=${waText}">Send on WhatsApp</a>
-          <button class="btn btn-outline" type="button" id="btnCopyBooking">Copy Booking</button>
-          <button class="btn btn-gold" type="button" id="btnDownloadJson">Download JSON</button>
-          <a class="btn btn-primary" href="operator.html">Open Operator Console</a>
-        </div>
-      `;
+        const waText = encodeURIComponent(
+          `Booking ${data.ref}: ${payload.customer_name}, ${routeText}, ${pickupDate} ${pickupTime}${flightVal ? `, Flight ${flightVal}` : ''}${calc.meetAndGreet ? ', incl. £14 Meet & Greet' : ''}, Total ${formatGBP(data.total_price)}`
+        );
+        const waLink = document.getElementById('track-wa-link');
+        if (waLink) {
+          waLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`;
+          waLink.classList.remove('hidden');
+        }
 
-      document.getElementById('btnCopyBooking').onclick = () => {
-        navigator.clipboard?.writeText(decodeURIComponent(waText));
-      };
-      document.getElementById('btnDownloadJson').onclick = () => {
-        const blob = new Blob([JSON.stringify([operatorJob], null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `${id}.json`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      };
+        openTrackView(data.ref);
+      } catch (err) {
+        showError(err.message || 'Booking failed.');
+      } finally {
+        btn.disabled = false;
+        setDirection(bookingDirection);
+      }
+    }
 
-      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    function renderStripePaymentBox(booking) {
+      const box = document.getElementById('stripe-payment-box');
+      const amountEl = document.getElementById('stripe-pay-amount');
+      const noteEl = document.getElementById('stripe-pay-note');
+      const errEl = document.getElementById('stripe-pay-error');
+      const payBtn = document.getElementById('stripe-pay-btn');
+      if (!box || !booking) return;
+
+      errEl?.classList.add('hidden');
+
+      const requiresCard = isAirportPickupBooking(booking);
+      const status = String(booking.status || 'Pending');
+      const paymentStatus = String(booking.payment_status || 'unpaid').toLowerCase();
+      const isPaid = paymentStatus === 'paid' || status === 'Confirmed & Paid';
+
+      if (!requiresCard || status === 'Cancelled' || status === 'Completed' || isPaid) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      if (amountEl) amountEl.textContent = formatGBP(booking.total_price);
+
+      if (status !== 'Accepted') {
+        if (noteEl) noteEl.textContent = 'Card payment via Stripe will unlock as soon as the operator accepts your booking.';
+        if (payBtn) {
+          payBtn.disabled = true;
+          payBtn.textContent = '⏳ Waiting for Operator Acceptance';
+          payBtn.className = 'w-full py-3 rounded-xl bg-slate-300 text-slate-600 font-bold text-sm cursor-not-allowed';
+        }
+        return;
+      }
+
+      if (noteEl) noteEl.textContent = 'Your booking has been accepted. Complete card payment via Stripe to confirm your driver.';
+      if (payBtn) {
+        payBtn.disabled = false;
+        payBtn.textContent = `💳 Pay ${formatGBP(booking.total_price)} with Card (Stripe)`;
+        payBtn.className = 'w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-extrabold text-sm shadow transition';
+      }
+    }
+
+    async function startStripeCheckout() {
+      const booking = currentTrackedBooking;
+      const errEl = document.getElementById('stripe-pay-error');
+      const payBtn = document.getElementById('stripe-pay-btn');
+      if (!booking?.ref) return;
+
+      errEl?.classList.add('hidden');
+      if (payBtn) {
+        payBtn.disabled = true;
+        payBtn.textContent = 'Opening Stripe Checkout...';
+      }
+
+      try {
+        const baseReturn = `${window.location.origin}${window.location.pathname}`;
+        const returnUrl = `${baseReturn}?payment=success&ref=${encodeURIComponent(booking.ref)}`;
+        const cancelUrl = `${baseReturn}?payment=cancelled&ref=${encodeURIComponent(booking.ref)}`;
+
+        let checkoutUrl = booking.checkout_url || booking.stripe_checkout_url || '';
+
+        if (!checkoutUrl) {
+          const res = await fetch(`${API_BASE}/api/create-checkout-session`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ref: booking.ref,
+              booking_ref: booking.ref,
+              customer_email: booking.customer_email || null,
+              success_url: returnUrl,
+              cancel_url: cancelUrl
+            })
+          });
+          const data = await res.json();
+          checkoutUrl = data?.url || data?.checkout_url || '';
+          if (!res.ok || !data?.ok || !checkoutUrl) {
+            throw new Error(data?.error || 'Could not create Stripe checkout session.');
+          }
+        }
+
+        window.location.href = checkoutUrl;
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = err.message || 'Could not start Stripe checkout.';
+          errEl.classList.remove('hidden');
+        }
+        renderStripePaymentBox(booking);
+      }
+    }
+
+    function openTrackView(ref = '') {
+      const targetRef = String(ref || trackedRef || document.getElementById('track-ref-input').value || '').trim().toUpperCase();
+      document.getElementById('booking-form').classList.add('hidden');
+      document.getElementById('fares-card').classList.add('hidden');
+      document.getElementById('history-card').classList.add('hidden');
+      document.getElementById('track-card').classList.remove('hidden');
+      renderMyBookingsBar();
+
+      if (targetRef) {
+        document.getElementById('track-ref-input').value = targetRef;
+        trackedRef = targetRef;
+        localStorage.setItem('ft_last_ref', targetRef);
+        checkTrackedBooking(true);
+      }
+
+      clearInterval(trackTimer);
+      trackTimer = setInterval(() => {
+        if (trackedRef) checkTrackedBooking(false);
+      }, 15000);
+    }
+
+    function resetForm() {
+      closeSubViews();
+      document.getElementById('booking-form').reset();
+      document.getElementById('pickup_city').value = 'Folkestone';
+      setDirection('from_folkestone');
+      updateTerminalOptions('');
+      updateZoneAddressFields('', null);
+      updatePriceBox();
+      setMinPickupDateTime();
+      clearError();
+      renderMyBookingsBar();
+    }
+
+    async function checkTrackedBooking(manual = false) {
+      const input = document.getElementById('track-ref-input');
+      const ref = String(input?.value || trackedRef || '').trim().toUpperCase();
+      const errBox = document.getElementById('track-error');
+      const alertBox = document.getElementById('track-alert');
+      const resBox = document.getElementById('track-result');
+
+      errBox?.classList.add('hidden');
+      if (!ref) {
+        if (manual && errBox) {
+          errBox.textContent = 'Please enter a booking reference (e.g. FT-10533).';
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      trackedRef = ref;
+      localStorage.setItem('ft_last_ref', ref);
+
+      try {
+        const res = await fetch(`${API_BASE}/api/bookings`, { cache: 'no-store' });
+        const data = await res.json();
+        const list = Array.isArray(data?.bookings) ? data.bookings : [];
+        const booking = list.find((b) => String(b.ref || b.booking_ref || '').trim().toUpperCase() === ref);
+
+        if (!booking) {
+          if (manual && errBox) {
+            errBox.textContent = `Booking ${ref} not found.`;
+            errBox.classList.remove('hidden');
+          }
+          resBox?.classList.add('hidden');
+          document.getElementById('stripe-payment-box')?.classList.add('hidden');
+          currentTrackedBooking = null;
+          renderCancelBookingBox(null);
+          return;
+        }
+
+        currentTrackedBooking = booking;
+        saveClientHistoryItem(booking);
+
+        const currentStatus = String(booking.status || 'Pending');
+        if (lastKnownStatus && lastKnownStatus !== currentStatus) {
+          if (alertBox) {
+            alertBox.textContent = `🔔 Status updated: ${currentStatus}`;
+            alertBox.classList.remove('hidden');
+          }
+          showGlobalStatusBanner(booking.ref, currentStatus);
+          playStatusSound();
+        } else if (manual) {
+          alertBox?.classList.add('hidden');
+        }
+        lastKnownStatus = currentStatus;
+
+        const statusEl = document.getElementById('track-res-status');
+        const payBadge = document.getElementById('track-payment-badge');
+        document.getElementById('track-res-ref').textContent = booking.ref;
+        if (statusEl) {
+          statusEl.textContent = currentStatus;
+          statusEl.className = STATUS_BADGE_CLASSES[currentStatus] || STATUS_BADGE_CLASSES.Pending;
+        }
+
+        const isPaid = String(booking.payment_status || '').toLowerCase() === 'paid' || currentStatus === 'Confirmed & Paid';
+        const requiresCard = isAirportPickupBooking(booking);
+        if (payBadge) {
+          if (isPaid) {
+            payBadge.textContent = 'Paid';
+            payBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full border bg-emerald-100 text-emerald-800 border-emerald-200';
+            payBadge.classList.remove('hidden');
+          } else if (requiresCard) {
+            payBadge.textContent = 'Card Unpaid';
+            payBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full border bg-amber-100 text-amber-800 border-amber-200';
+            payBadge.classList.remove('hidden');
+          } else {
+            payBadge.classList.add('hidden');
+          }
+        }
+
+        document.getElementById('track-res-msg').textContent = STATUS_MESSAGES[currentStatus] || '';
+
+        const isToFolkestone = String(booking.pickup_address || '').includes('[TO FOLKESTONE]') || booking.direction === 'to_folkestone';
+        const { zoneAddress, cleaned } = parseZoneAddressFromRaw(booking.pickup_address);
+        const fullAddress = [cleaned, booking.pickup_city || '', booking.pickup_postcode || ''].filter(Boolean).join(', ') || '-';
+        const cleanTerminal = String(booking.terminal || '').replace(/^PICKUP\s*\((.+)\)$/i, '$1').trim();
+        const zoneBase = `${booking.destination_name || booking.destination_code || '-'}${cleanTerminal && cleanTerminal !== 'N/A' ? ` (${cleanTerminal})` : ''}`;
+        const zoneOrAirport = zoneAddress ? `${zoneBase} — ${zoneAddress}` : zoneBase;
+
+        const pickupValue = isToFolkestone ? zoneOrAirport : fullAddress;
+        const dropoffValue = isToFolkestone ? fullAddress : zoneOrAirport;
+
+        document.getElementById('track-res-details').innerHTML = `
+          <div class="rounded-xl bg-white border border-slate-200 p-2.5">
+            <div class="text-[10px] font-black uppercase tracking-wider text-emerald-700">Pickup</div>
+            <div class="font-semibold text-navy-900 mt-0.5">${pickupValue}</div>
+          </div>
+          <div class="rounded-xl bg-white border border-slate-200 p-2.5 mt-2">
+            <div class="text-[10px] font-black uppercase tracking-wider text-blue-700">Drop-off</div>
+            <div class="font-semibold text-navy-900 mt-0.5">${dropoffValue}</div>
+          </div>
+          ${booking.flight_number ? `<div class="pt-2"><strong>Flight:</strong> ${booking.flight_number}</div>` : ''}
+          <div class="pt-1"><strong>Total:</strong> ${formatGBP(booking.total_price)}</div>
+        `;
+        resBox?.classList.remove('hidden');
+        renderStripePaymentBox(booking);
+        renderCancelBookingBox(booking);
+      } catch (err) {
+        if (manual && errBox) {
+          errBox.textContent = 'Could not check booking status.';
+          errBox.classList.remove('hidden');
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setMinPickupDateTime();
+      setDirection('from_folkestone');
+      loadFares();
+      updateHistoryCountBadge();
+      renderMyBookingsBar();
+
+      document.getElementById('destination')?.addEventListener('change', () => {
+        setDirection(bookingDirection);
+      });
+
+      document.getElementById('pickup_date')?.addEventListener('change', updatePriceBox);
+      document.getElementById('pickup_time')?.addEventListener('change', updatePriceBox);
+
+      document.getElementById('booking-form')?.addEventListener('submit', handleBookingSubmit);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') syncTrackedStatusNow();
+      });
+
+      window.addEventListener('focus', () => syncTrackedStatusNow());
+
+      const params = new URLSearchParams(window.location.search);
+      const urlRef = String(params.get('ref') || '').trim().toUpperCase();
+      const paymentState = params.get('payment');
+
+      if (urlRef) {
+        trackedRef = urlRef;
+        localStorage.setItem('ft_last_ref', urlRef);
+      }
+
+      if (paymentState === 'success' && urlRef) {
+        showGlobalStatusBanner(urlRef, 'Payment received — confirming booking');
+      } else if (paymentState === 'cancelled' && urlRef) {
+        showGlobalStatusBanner(urlRef, 'Payment cancelled — still unpaid');
+      }
+
+      if (trackedRef) {
+        openTrackView(trackedRef);
+        clearInterval(trackTimer);
+        trackTimer = setInterval(() => {
+          if (trackedRef) checkTrackedBooking(false);
+        }, 15000);
+      }
     });
-
-    renderPresets();
-    renderSummary();
   </script>
 </body>
 </html>
