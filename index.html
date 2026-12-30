@@ -260,13 +260,26 @@
 
         <!-- Fixed Fares View -->
         <section id="fares-card" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
-          <div>
-            <h2 class="text-lg font-extrabold text-navy-900">Fixed Fares</h2>
-            <p id="fares-subtitle" class="text-xs text-slate-500">Airports &amp; London zones (Standard car, max 4 passengers). Airport pickups include £14 Meet &amp; Greet instead of drop-off.</p>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold text-navy-900">Fixed Fares</h2>
+              <p id="fares-subtitle" class="text-xs text-slate-500">
+                Standard car (max 4 passengers, max 4 suitcases). Airport pickups include £14 Meet &amp; Greet instead of drop-off.
+              </p>
+            </div>
+            <select id="fares-city-filter" onchange="renderFaresList()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
+              <option value="ALL" selected>All Towns</option>
+              <option value="Folkestone">Folkestone</option>
+              <option value="Dover">Dover</option>
+              <option value="Ashford">Ashford</option>
+              <option value="Canterbury">Canterbury</option>
+            </select>
           </div>
-          <div id="fares-list-view" class="divide-y divide-slate-100 text-xs">
+
+          <div id="fares-list-view" class="space-y-4 text-xs">
             <div class="py-4 text-center text-slate-400">Loading fares...</div>
           </div>
+
           <button type="button" onclick="closeSubViews()" class="w-full py-3 rounded-xl bg-navy-900 text-white font-bold text-sm">
             ← Back to Booking Form
           </button>
@@ -633,6 +646,11 @@
 
     function getCityOffset(city = getActiveCity()) {
       return Number(CITY_OFFSETS[city] || 0);
+    }
+
+    function offsetLabel(city) {
+      const off = getCityOffset(city);
+      return off > 0 ? `+${formatGBP(off)} base` : 'Base fare';
     }
 
     function formatGBP(amount) {
@@ -1028,18 +1046,49 @@
     function renderFaresList() {
       const el = document.getElementById('fares-list-view');
       const sub = document.getElementById('fares-subtitle');
-      const city = getActiveCity();
-      if (sub) sub.textContent = `From ${city} (Standard car, max 4 passengers). Airport pickups include £14 Meet & Greet instead of drop-off.`;
+      const filterVal = document.getElementById('fares-city-filter')?.value || 'ALL';
+      if (sub) {
+        sub.textContent = 'Standard car (max 4 passengers, max 4 suitcases). Airport pickups include £14 Meet & Greet instead of drop-off.';
+      }
       if (!el || !orderedFares.length) return;
-      el.innerHTML = orderedFares.map(fare => {
-        const calc = calculateBreakdown(fare.code, fare, bookingDirection);
+
+      const uniqueFares = [];
+      const seen = new Set();
+      for (const fare of orderedFares) {
+        const key = String(fare?.code || fare?.name || '').trim().toUpperCase();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        uniqueFares.push(fare);
+      }
+
+      const cities = filterVal === 'ALL'
+        ? Object.keys(CITY_OFFSETS)
+        : [filterVal];
+
+      el.innerHTML = cities.map(city => {
+        const rows = uniqueFares.map(fare => {
+          const code = String(fare.code).toUpperCase();
+          const offset = getCityOffset(city);
+          const baseWithCity = Number((Number(fare.estate_fare || 0) + offset).toFixed(2));
+          const isAirport = isAirportFare(code, fare);
+          return `
+            <button type="button" onclick="selectRouteFromCard('${code}', '${city}')" class="w-full py-2.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50 px-2 rounded-xl transition">
+              <div>
+                <div class="font-bold text-navy-900">${fare.name}</div>
+                <div class="text-[11px] text-slate-500">${city} · ${isAirport ? '£14 M&G on pickup' : 'Zone fare'}</div>
+              </div>
+              <div class="text-sm font-black text-navy-900 whitespace-nowrap">${formatGBP(baseWithCity)}</div>
+            </button>
+          `;
+        }).join('');
+
         return `
-          <div class="py-3 flex items-center justify-between gap-2">
-            <div>
-              <div class="font-bold text-navy-900">${fare.name}</div>
-              <div class="text-[11px] text-slate-500">${city} · ${calc.airport ? '£14 M&G on pickup' : 'Zone fare'}</div>
+          <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+            <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+              <span class="font-extrabold text-navy-900">${city}</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${offsetLabel(city)}</span>
             </div>
-            <div class="text-sm font-black text-navy-900 whitespace-nowrap">${formatGBP(calc.total)}</div>
+            <div class="divide-y divide-slate-100 p-1.5">${rows}</div>
           </div>
         `;
       }).join('');
@@ -1192,7 +1241,6 @@
       }
       if (currentVal && faresMap[currentVal]) select.value = currentVal;
 
-      // Support ?dest=LGW from dedicated airport pages
       const urlDest = new URLSearchParams(window.location.search).get('dest');
       if (urlDest && faresMap[urlDest.toUpperCase()]) {
         select.value = urlDest.toUpperCase();
