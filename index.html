@@ -17,6 +17,46 @@
       }
     }
   </script>
+  <style>
+    .kaj-ticker {
+      overflow: hidden;
+      background: #061224;
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.25);
+      font-size: 12px;
+    }
+    .kaj-ticker-track {
+      display: flex;
+      gap: 2.5rem;
+      white-space: nowrap;
+      padding: 0.5rem 1rem;
+      width: max-content;
+      animation: kaj-marquee 30s linear infinite;
+    }
+    .kaj-ticker:hover .kaj-ticker-track {
+      animation-play-state: paused;
+    }
+    .kaj-ticker-track span::after {
+      content: "•";
+      margin-left: 2.5rem;
+      color: #FBBF24;
+      opacity: 0.7;
+    }
+    @keyframes kaj-marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .kaj-ticker-track {
+        animation: none;
+        flex-wrap: wrap;
+        width: auto;
+      }
+      .kaj-ticker-track span[aria-hidden="true"] {
+        display: none;
+      }
+    }
+  </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
@@ -30,7 +70,7 @@
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-900 font-black text-sm">KAJ</div>
         <div>
           <div class="text-base font-extrabold leading-none">Kent Airport<span class="text-gold-400">Journeys</span></div>
-          <div class="text-[10px] uppercase tracking-widest text-slate-300 mt-1">Client Menu</div>
+          <div class="text-[10px] uppercase tracking-widest text-slate-300 mt-1">Booking Menu</div>
         </div>
       </div>
       <button type="button" onclick="closeSideMenu()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
@@ -60,15 +100,24 @@
         <span>Fixed Fares</span>
       </button>
 
-      <a href="https://nicumarcu15-lang.github.io/ft-apps/privacy.html" target="_blank" rel="noopener" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-navy-900 hover:bg-slate-100 transition">
-        <span>🔒</span>
-        <span>Privacy Policy</span>
-      </a>
+      <div class="pt-2 pb-1 px-3.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Airports</div>
+      <a href="gatwick.html" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-navy-900 hover:bg-slate-100 transition">✈️ Gatwick Airport (LGW)</a>
+      <a href="heathrow.html" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-navy-900 hover:bg-slate-100 transition">✈️ Heathrow Airport (LHR)</a>
+      <a href="stansted.html" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-navy-900 hover:bg-slate-100 transition">✈️ Stansted Airport (STN)</a>
+      <a href="luton.html" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-navy-900 hover:bg-slate-100 transition">✈️ Luton Airport (LTN)</a>
+      <a href="london-city.html" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-navy-900 hover:bg-slate-100 transition">✈️ London City (LCY)</a>
 
-      <a href="https://nicumarcu15-lang.github.io/ft-apps/terms.html" target="_blank" rel="noopener" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-navy-900 hover:bg-slate-100 transition">
-        <span>📄</span>
-        <span>Terms &amp; Conditions</span>
-      </a>
+      <div class="pt-2 border-t border-slate-100 mt-2">
+        <a href="https://nicumarcu15-lang.github.io/ft-apps/privacy.html" target="_blank" rel="noopener" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+          <span>🔒</span>
+          <span>Privacy Policy</span>
+        </a>
+
+        <a href="https://nicumarcu15-lang.github.io/ft-apps/terms.html" target="_blank" rel="noopener" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+          <span>📄</span>
+          <span>Terms &amp; Conditions</span>
+        </a>
+      </div>
 
       <button type="button" id="menu-cancel-btn" onclick="openCancelFromMenu()" class="hidden w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-rose-700 hover:bg-rose-50 transition">
         <span>✖️</span>
@@ -96,8 +145,8 @@
   </aside>
 
   <!-- Header -->
-  <header class="bg-navy-900 text-white px-4 py-4 shadow-md sticky top-0 z-20">
-    <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+  <header class="bg-navy-900 text-white px-4 py-3.5 shadow-md sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <button type="button" onclick="openSideMenu()" aria-label="Open menu" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-lg font-bold transition">☰</button>
         <div>
@@ -112,291 +161,393 @@
     </div>
   </header>
 
+  <!-- Moving Promo & Folkestone Fares Ticker -->
+  <div class="kaj-ticker" role="region" aria-label="Folkestone airport fares and promotions">
+    <div class="kaj-ticker-track font-semibold">
+      <span>Standard car · Max 4 passengers · Max 4 suitcases</span>
+      <span>Folkestone → Gatwick from £110</span>
+      <span>Folkestone → Heathrow from £147</span>
+      <span>Folkestone → Stansted from £162</span>
+      <span>Folkestone → Luton from £196</span>
+      <span>Folkestone → London City from £151.40</span>
+      <span>Airport pickup Meet &amp; Greet £14 · Zero surge pricing</span>
+      <span aria-hidden="true">Standard car · Max 4 passengers · Max 4 suitcases</span>
+      <span aria-hidden="true">Folkestone → Gatwick from £110</span>
+      <span aria-hidden="true">Folkestone → Heathrow from £147</span>
+      <span aria-hidden="true">Folkestone → Stansted from £162</span>
+      <span aria-hidden="true">Folkestone → Luton from £196</span>
+      <span aria-hidden="true">Folkestone → London City from £151.40</span>
+      <span aria-hidden="true">Airport pickup Meet &amp; Greet £14 · Zero surge pricing</span>
+    </div>
+  </div>
+
   <!-- Global Live Status Banner -->
-  <div id="global-status-banner" class="hidden bg-emerald-600 text-white px-4 py-2.5 text-xs font-bold shadow sticky top-[68px] z-20">
-    <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+  <div id="global-status-banner" class="hidden bg-emerald-600 text-white px-4 py-2.5 text-xs font-bold shadow sticky top-[62px] z-20">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
       <span id="global-status-text">🔔 Status updated</span>
       <button type="button" onclick="dismissStatusBanner()" class="px-2 py-0.5 rounded bg-white/20 hover:bg-white/30 text-white">✕</button>
     </div>
   </div>
 
-  <!-- Return to App Banner (after Stripe in browser) -->
-  <div id="open-app-banner" class="hidden bg-navy-900 text-white px-4 py-3 border-b border-gold-500/40 shadow">
-    <div class="max-w-md mx-auto flex items-center justify-between gap-3">
-      <div class="text-xs font-bold leading-snug">
-        <span class="text-gold-400">Payment finished?</span><br>
-        Return directly to the app.
-      </div>
-      <a id="open-app-link" href="folkestonetransfers://track" class="shrink-0 px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 text-xs font-extrabold transition">
-        📲 Open App
-      </a>
-    </div>
-  </div>
-
   <!-- Main Content -->
-  <main class="flex-1 max-w-md w-full mx-auto p-4 pb-10 space-y-4">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 pb-14 space-y-8">
 
-    <!-- Quick Access: My Bookings -->
-    <section id="my-bookings-bar" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 space-y-2">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-extrabold uppercase tracking-wider text-navy-900">Your Bookings</span>
-        <span class="text-[10px] text-slate-400">Tap to track live</span>
-      </div>
-      <div id="my-bookings-list" class="flex flex-wrap gap-1.5"></div>
-    </section>
+    <!-- Top Layout: Form + Desktop Overview -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-    <!-- History View -->
-    <section id="history-card" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-lg font-extrabold text-navy-900">My History</h2>
-          <p class="text-xs text-slate-500">Your completed &amp; cancelled trips stored on this device</p>
-        </div>
-        <button type="button" onclick="clearClientHistory()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[10px] font-bold">
-          Clear
-        </button>
-      </div>
-
-      <div id="history-list-view" class="space-y-2.5 text-xs">
-        <div class="py-6 text-center text-slate-400">No completed trips yet.</div>
-      </div>
-
-      <button type="button" onclick="closeSubViews()" class="w-full py-3 rounded-xl bg-navy-900 text-white font-bold text-sm">
-        ← Back to Booking Form
-      </button>
-    </section>
-
-    <!-- Fixed Fares View -->
-    <section id="fares-card" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
-      <div>
-        <h2 class="text-lg font-extrabold text-navy-900">Fixed Fares</h2>
-        <p id="fares-subtitle" class="text-xs text-slate-500">Airports &amp; London zones (Estate car, up to 4 pax). Airport pickups include £14 Meet &amp; Greet instead of drop-off.</p>
-      </div>
-      <div id="fares-list-view" class="divide-y divide-slate-100 text-xs">
-        <div class="py-4 text-center text-slate-400">Loading fares...</div>
-      </div>
-      <button type="button" onclick="closeSubViews()" class="w-full py-3 rounded-xl bg-navy-900 text-white font-bold text-sm">
-        ← Back to Booking Form
-      </button>
-    </section>
-
-    <!-- Track Booking View -->
-    <section id="track-card" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-extrabold text-navy-900">Track Your Booking</h2>
-          <p class="text-xs text-slate-500">Live updates every 15 seconds</p>
-        </div>
-        <button type="button" id="client-sound-btn" onclick="toggleSound()" class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-1.5 rounded-lg">🔔 On</button>
-      </div>
-
-      <div class="flex gap-2">
-        <input type="text" id="track-ref-input" placeholder="e.g. FT-10533" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold uppercase outline-none focus:ring-2 focus:ring-gold-500">
-        <button type="button" onclick="checkTrackedBooking(true)" class="px-4 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-bold">Check</button>
-      </div>
-
-      <div id="track-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
-      <div id="track-alert" class="hidden p-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold text-center">
-        🔔 Status updated!
-      </div>
-
-      <div id="track-result" class="hidden bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 text-xs">
-        <div class="flex items-center justify-between gap-2">
-          <span id="track-res-ref" class="text-sm font-black text-navy-900">FT-00000</span>
-          <div class="flex items-center gap-1.5">
-            <span id="track-payment-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full border">Unpaid</span>
-            <span id="track-res-status" class="text-[11px] font-bold px-2.5 py-1 rounded-full border bg-amber-100 text-amber-800 border-amber-200">Pending</span>
+      <!-- Left Info Panel (Desktop) -->
+      <aside class="hidden lg:block lg:col-span-5 space-y-4 sticky top-24">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="relative h-44 w-full rounded-2xl overflow-hidden bg-navy-900 border border-slate-200">
+            <img
+              src="folkestone-c5x-airport-clean.webp"
+              alt="Standard private hire car for Kent airport transfers"
+              class="w-full h-full object-cover"
+              loading="lazy"
+            >
+            <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/20 to-transparent flex items-end p-3.5">
+              <span class="text-[11px] font-bold text-white tracking-wide">Standard car · Max 4 passengers · Max 4 suitcases</span>
+            </div>
           </div>
-        </div>
-        <div id="track-res-msg" class="text-[11px] font-semibold text-slate-600 pt-1"></div>
-        <div id="track-res-details" class="space-y-1 pt-2 border-t border-slate-200 text-slate-700"></div>
-        <div class="pt-2 border-t border-slate-200 text-[10px] text-slate-500">
-          Need to cancel? Open the menu (☰) to manage your booking.
-        </div>
-      </div>
-
-      <!-- Stripe Payment Box -->
-      <div id="stripe-payment-box" class="hidden rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-black uppercase tracking-wider text-navy-900">Card Payment Required</span>
-          <span id="stripe-pay-amount" class="text-sm font-black text-navy-900">£0</span>
-        </div>
-        <p id="stripe-pay-note" class="text-[11px] text-slate-700 leading-snug">
-          Your booking has been accepted. Complete card payment via Stripe to confirm your driver.
-        </p>
-        <p class="text-[10px] text-slate-600 leading-snug">
-          Free cancellation up to <strong>6 hours</strong> before pickup (100% refund). Cancellations within <strong>6 hours</strong> of pickup are <strong>non-refundable (0% refund)</strong>.
-        </p>
-        <div id="stripe-pay-error" class="hidden text-[11px] font-semibold text-red-700"></div>
-        <button type="button" id="stripe-pay-btn" onclick="startStripeCheckout()" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-extrabold text-sm shadow transition">
-          💳 Pay Now with Card (Stripe)
-        </button>
-      </div>
-
-      <a id="track-wa-link" href="#" target="_blank" rel="noopener" class="hidden w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm text-center">
-        💬 Send Summary on WhatsApp
-      </a>
-
-      <button type="button" onclick="resetForm()" class="w-full py-3 rounded-xl bg-navy-900 text-white font-bold text-sm">
-        + Book Another Transfer
-      </button>
-    </section>
-
-    <!-- Booking Form -->
-    <form id="booking-form" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
-      <div>
-        <h2 class="text-lg font-extrabold text-navy-900">Book Your Transfer</h2>
-        <p id="form-subtitle" class="text-xs text-slate-500">Pickup in Folkestone → Drop-off at airport or London</p>
-      </div>
-
-      <!-- Direction Switch Button -->
-      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
-        <button type="button" id="dir-from-folkestone" onclick="setDirection('from_folkestone')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold bg-navy-900 text-white shadow-sm transition">
-          To Airport / London
-        </button>
-        <button type="button" id="dir-to-folkestone" onclick="setDirection('to_folkestone')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold text-slate-600 hover:text-navy-900 transition">
-          From Airport / London
-        </button>
-      </div>
-
-      <div id="error-box" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
-
-      <!-- Slot 1 (ALWAYS TOP: PICKUP) -->
-      <div id="slot-pickup" class="space-y-2.5 rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
-        <div class="text-[10px] font-black uppercase tracking-wider text-navy-900">Pickup</div>
-      </div>
-
-      <!-- Slot 2 (ALWAYS BOTTOM: DROP-OFF) -->
-      <div id="slot-dropoff" class="space-y-2.5 rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
-        <div class="text-[10px] font-black uppercase tracking-wider text-navy-900">Drop-off</div>
-      </div>
-
-      <!-- Source Templates (moved into slot-pickup / slot-dropoff by setDirection) -->
-      <div id="templates-pool" class="hidden">
-        <!-- Kent Town / Address Block -->
-        <div id="panel-kent" class="space-y-2.5">
           <div>
-            <label id="address-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Street Address (Kent) *</label>
-            <input type="text" id="pickup_address" required placeholder="e.g. 24 Sandgate Road" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-gold-500">
+            <h2 class="text-xl font-extrabold text-navy-900 leading-tight">Fixed-Fare Airport Transfers Across Kent</h2>
+            <p class="text-xs text-slate-500 mt-1">Direct private hire from Folkestone, Dover, Ashford &amp; Canterbury to all London airports and zones.</p>
           </div>
+          <ul class="space-y-2 text-xs text-slate-700 font-medium">
+            <li class="flex items-center gap-2">✅ <span>Fixed prices shown upfront — no hidden surge</span></li>
+            <li class="flex items-center gap-2">✅ <span>Standard car (max 4 passengers, max 4 suitcases)</span></li>
+            <li class="flex items-center gap-2">✅ <span>Airport pickups include £14 Meet &amp; Greet</span></li>
+            <li class="flex items-center gap-2">✅ <span>Free cancellation up to 6 hours before pickup</span></li>
+          </ul>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+            <span>Vehicle shown is our transfer car; a similar standard car may be used if needed.</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Column: Interactive Booking / Track / Fares / History -->
+      <div class="lg:col-span-7 max-w-md lg:max-w-none w-full mx-auto space-y-4">
+
+        <!-- Quick Access: My Bookings -->
+        <section id="my-bookings-bar" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-navy-900">Your Bookings</span>
+            <span class="text-[10px] text-slate-400">Tap to track live</span>
+          </div>
+          <div id="my-bookings-list" class="flex flex-wrap gap-1.5"></div>
+        </section>
+
+        <!-- History View -->
+        <section id="history-card" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold text-navy-900">My History</h2>
+              <p class="text-xs text-slate-500">Your completed &amp; cancelled trips stored on this device</p>
+            </div>
+            <button type="button" onclick="clearClientHistory()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[10px] font-bold">
+              Clear
+            </button>
+          </div>
+
+          <div id="history-list-view" class="space-y-2.5 text-xs">
+            <div class="py-6 text-center text-slate-400">No completed trips yet.</div>
+          </div>
+
+          <button type="button" onclick="closeSubViews()" class="w-full py-3 rounded-xl bg-navy-900 text-white font-bold text-sm">
+            ← Back to Booking Form
+          </button>
+        </section>
+
+        <!-- Fixed Fares View -->
+        <section id="fares-card" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-navy-900">Fixed Fares</h2>
+            <p id="fares-subtitle" class="text-xs text-slate-500">Airports &amp; London zones (Standard car, max 4 passengers). Airport pickups include £14 Meet &amp; Greet instead of drop-off.</p>
+          </div>
+          <div id="fares-list-view" class="divide-y divide-slate-100 text-xs">
+            <div class="py-4 text-center text-slate-400">Loading fares...</div>
+          </div>
+          <button type="button" onclick="closeSubViews()" class="w-full py-3 rounded-xl bg-navy-900 text-white font-bold text-sm">
+            ← Back to Booking Form
+          </button>
+        </section>
+
+        <!-- Track Booking View -->
+        <section id="track-card" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-extrabold text-navy-900">Track Your Booking</h2>
+              <p class="text-xs text-slate-500">Live updates every 15 seconds</p>
+            </div>
+            <button type="button" id="client-sound-btn" onclick="toggleSound()" class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-1.5 rounded-lg">🔔 On</button>
+          </div>
+
+          <div class="flex gap-2">
+            <input type="text" id="track-ref-input" placeholder="e.g. KAJ-10533" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold uppercase outline-none focus:ring-2 focus:ring-gold-500">
+            <button type="button" onclick="checkTrackedBooking(true)" class="px-4 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-bold">Check</button>
+          </div>
+
+          <div id="track-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+          <div id="track-alert" class="hidden p-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold text-center">
+            🔔 Status updated!
+          </div>
+
+          <div id="track-result" class="hidden bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span id="track-res-ref" class="text-sm font-black text-navy-900">REF-00000</span>
+              <div class="flex items-center gap-1.5">
+                <span id="track-payment-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full border">Unpaid</span>
+                <span id="track-res-status" class="text-[11px] font-bold px-2.5 py-1 rounded-full border bg-amber-100 text-amber-800 border-amber-200">Pending</span>
+              </div>
+            </div>
+            <div id="track-res-msg" class="text-[11px] font-semibold text-slate-600 pt-1"></div>
+            <div id="track-res-details" class="space-y-1 pt-2 border-t border-slate-200 text-slate-700"></div>
+            <div class="pt-2 border-t border-slate-200 text-[10px] text-slate-500">
+              Need to cancel? Open the menu (☰) to manage your booking.
+            </div>
+          </div>
+
+          <!-- Stripe Payment Box -->
+          <div id="stripe-payment-box" class="hidden rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black uppercase tracking-wider text-navy-900">Card Payment Required</span>
+              <span id="stripe-pay-amount" class="text-sm font-black text-navy-900">£0</span>
+            </div>
+            <p id="stripe-pay-note" class="text-[11px] text-slate-700 leading-snug">
+              Your booking has been accepted. Complete card payment via Stripe to confirm your driver.
+            </p>
+            <p class="text-[10px] text-slate-600 leading-snug">
+              Free cancellation up to <strong>6 hours</strong> before pickup (100% refund). Cancellations within <strong>6 hours</strong> of pickup are <strong>non-refundable (0% refund)</strong>.
+            </p>
+            <div id="stripe-pay-error" class="hidden text-[11px] font-semibold text-red-700"></div>
+            <button type="button" id="stripe-pay-btn" onclick="startStripeCheckout()" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-extrabold text-sm shadow transition">
+              💳 Pay Now with Card (Stripe)
+            </button>
+          </div>
+
+          <a id="track-wa-link" href="#" target="_blank" rel="noopener" class="hidden w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm text-center">
+            💬 Send Summary on WhatsApp
+          </a>
+
+          <button type="button" onclick="resetForm()" class="w-full py-3 rounded-xl bg-navy-900 text-white font-bold text-sm">
+            + Book Another Transfer
+          </button>
+        </section>
+
+        <!-- Booking Form -->
+        <form id="booking-form" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-navy-900">Book Your Transfer</h2>
+            <p id="form-subtitle" class="text-xs text-slate-500">Pickup in Folkestone → Drop-off at airport or London</p>
+          </div>
+
+          <!-- Direction Switch Button -->
+          <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+            <button type="button" id="dir-from-folkestone" onclick="setDirection('from_folkestone')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold bg-navy-900 text-white shadow-sm transition">
+              To Airport / London
+            </button>
+            <button type="button" id="dir-to-folkestone" onclick="setDirection('to_folkestone')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold text-slate-600 hover:text-navy-900 transition">
+              From Airport / London
+            </button>
+          </div>
+
+          <div id="error-box" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+
+          <!-- Slot 1 (ALWAYS TOP: PICKUP) -->
+          <div id="slot-pickup" class="space-y-2.5 rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+            <div class="text-[10px] font-black uppercase tracking-wider text-navy-900">Pickup</div>
+          </div>
+
+          <!-- Slot 2 (ALWAYS BOTTOM: DROP-OFF) -->
+          <div id="slot-dropoff" class="space-y-2.5 rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+            <div class="text-[10px] font-black uppercase tracking-wider text-navy-900">Drop-off</div>
+          </div>
+
+          <!-- Source Templates (moved into slot-pickup / slot-dropoff by setDirection) -->
+          <div id="templates-pool" class="hidden">
+            <!-- Kent Town / Address Block -->
+            <div id="panel-kent" class="space-y-2.5">
+              <div>
+                <label id="address-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Street Address (Kent) *</label>
+                <input type="text" id="pickup_address" required placeholder="e.g. 24 Sandgate Road" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-gold-500">
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label id="city-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Town *</label>
+                  <select id="pickup_city" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
+                    <option value="Folkestone" selected>Folkestone</option>
+                    <option value="Dover">Dover</option>
+                    <option value="Ashford">Ashford</option>
+                    <option value="Canterbury">Canterbury</option>
+                  </select>
+                </div>
+                <div>
+                  <label id="postcode-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Postcode *</label>
+                  <input type="text" id="pickup_postcode" required placeholder="CT20 1DP" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
+                </div>
+              </div>
+            </div>
+
+            <!-- Airport / London Route Block -->
+            <div id="panel-route" class="space-y-2.5">
+              <div>
+                <label id="dest-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Airport or London Destination *</label>
+                <select id="destination" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
+                  <option value="">Loading fares...</option>
+                </select>
+              </div>
+
+              <div id="terminal-wrap">
+                <label id="terminal-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Airport Terminal *</label>
+                <select id="terminal" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
+                  <option value="">Select Terminal *</option>
+                </select>
+              </div>
+
+              <!-- London Route Address Only (no Kent fields needed) -->
+              <div id="zone-address-wrap" class="hidden space-y-2 pt-2.5 mt-1 border-t border-slate-200">
+                <div>
+                  <label id="zone-address-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">London Street Address *</label>
+                  <input type="text" id="zone_street_address" placeholder="e.g. 10 Downing Street" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-gold-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label id="zone-city-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Area / Borough *</label>
+                    <input type="text" id="zone_city" placeholder="e.g. Stratford" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-gold-500">
+                  </div>
+                  <div>
+                    <label id="zone-postcode-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">London Postcode *</label>
+                    <input type="text" id="zone_postcode" placeholder="e.g. E20 1EJ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-navy-900 text-white rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-300">Fixed Total Fare</div>
+                <div id="price-breakdown" class="text-[11px] text-gold-400 mt-0.5 leading-snug">Select a destination</div>
+              </div>
+              <div id="total-price" class="text-2xl font-black text-white whitespace-nowrap ml-3">£0</div>
+            </div>
+            <div id="fees-list" class="hidden pt-2 border-t border-white/10 text-[11px] text-slate-200 space-y-1"></div>
+          </div>
+
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label id="city-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Town *</label>
-              <select id="pickup_city" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
-                <option value="Folkestone" selected>Folkestone</option>
-                <option value="Dover">Dover</option>
-                <option value="Ashford">Ashford</option>
-                <option value="Canterbury">Canterbury</option>
+              <label id="date-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Pickup Date *</label>
+              <input type="date" id="pickup_date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none focus:ring-2 focus:ring-gold-500">
+            </div>
+            <div>
+              <label id="time-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Pickup Time *</label>
+              <input type="time" id="pickup_time" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none focus:ring-2 focus:ring-gold-500">
+            </div>
+          </div>
+          <p id="time-hint" class="text-[11px] text-slate-500 -mt-2">Online bookings require at least 12 hours advance notice.</p>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Passengers</label>
+              <select id="passengers" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none">
+                <option value="1">1 Passenger</option>
+                <option value="2" selected>2 Passengers</option>
+                <option value="3">3 Passengers</option>
+                <option value="4">4 Passengers</option>
               </select>
             </div>
             <div>
-              <label id="postcode-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Postcode *</label>
-              <input type="text" id="pickup_postcode" required placeholder="CT20 1DP" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Suitcases</label>
+              <select id="luggage" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none">
+                <option value="0">0 Suitcases</option>
+                <option value="1">1 Suitcase</option>
+                <option value="2" selected>2 Suitcases</option>
+                <option value="3">3 Suitcases</option>
+                <option value="4">4 Suitcases</option>
+              </select>
             </div>
           </div>
-        </div>
 
-        <!-- Airport / London Route Block -->
-        <div id="panel-route" class="space-y-2.5">
-          <div>
-            <label id="dest-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Airport or London Destination *</label>
-            <select id="destination" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
-              <option value="">Loading fares...</option>
-            </select>
-          </div>
-
-          <div id="terminal-wrap">
-            <label id="terminal-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Airport Terminal *</label>
-            <select id="terminal" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
-              <option value="">Select Terminal *</option>
-            </select>
-          </div>
-
-          <!-- London Route Address Only (no Kent fields needed) -->
-          <div id="zone-address-wrap" class="hidden space-y-2 pt-2.5 mt-1 border-t border-slate-200">
-            <div>
-              <label id="zone-address-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">London Street Address *</label>
-              <input type="text" id="zone_street_address" placeholder="e.g. 10 Downing Street" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-gold-500">
-            </div>
+          <div class="space-y-2.5 pt-2 border-t border-slate-100">
+            <input type="text" id="customer_name" required placeholder="Full Name *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-gold-500">
             <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label id="zone-city-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Area / Borough *</label>
-                <input type="text" id="zone_city" placeholder="e.g. Stratford" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-gold-500">
-              </div>
-              <div>
-                <label id="zone-postcode-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">London Postcode *</label>
-                <input type="text" id="zone_postcode" placeholder="e.g. E20 1EJ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
-              </div>
+              <input type="tel" id="customer_phone" required placeholder="Mobile Phone *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-gold-500">
+              <input type="email" id="customer_email" required placeholder="Email *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-gold-500">
+            </div>
+            <div>
+              <label id="flight-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Flight Number (Optional)</label>
+              <input type="text" id="flight_number" placeholder="Flight Number (Optional, e.g. BA2740)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
             </div>
           </div>
+
+          <button type="submit" id="submit-btn" class="w-full py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-extrabold text-sm shadow-lg transition-all active:scale-95">
+            Confirm Booking
+          </button>
+          <p id="payment-policy-note" class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5 font-semibold text-center">
+            Card payment via Stripe is required after operator acceptance. Free cancellation up to 6 hours before pickup (100% refund). Within 6 hours of pickup: no refund (0%).
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Section: Folkestone Airport Cards -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-extrabold text-navy-900">Folkestone Airport Transfer Prices</h2>
+          <p class="text-xs text-slate-500">Standard car (max 4 passengers, max 4 suitcases). Tap a card to book or open the airport page.</p>
         </div>
       </div>
+      <div id="airport-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
+    </section>
 
-      <div class="bg-navy-900 text-white rounded-2xl p-4 space-y-2">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-[10px] uppercase tracking-wider text-slate-300">Fixed Total Fare</div>
-            <div id="price-breakdown" class="text-[11px] text-gold-400 mt-0.5 leading-snug">Select a destination</div>
-          </div>
-          <div id="total-price" class="text-2xl font-black text-white whitespace-nowrap ml-3">£0</div>
-        </div>
-        <div id="fees-list" class="hidden pt-2 border-t border-white/10 text-[11px] text-slate-200 space-y-1"></div>
+    <!-- Section: Prices by Town -->
+    <section class="space-y-4">
+      <div>
+        <h2 class="text-xl font-extrabold text-navy-900">Fixed Prices by Town</h2>
+        <p class="text-xs text-slate-500">Base fares for our standard car before optional crossing, congestion or Meet &amp; Greet fees.</p>
       </div>
+      <div id="town-prices-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
 
-      <div class="grid grid-cols-2 gap-2.5">
-        <div>
-          <label id="date-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Pickup Date *</label>
-          <input type="date" id="pickup_date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none focus:ring-2 focus:ring-gold-500">
-        </div>
-        <div>
-          <label id="time-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Pickup Time *</label>
-          <input type="time" id="pickup_time" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none focus:ring-2 focus:ring-gold-500">
-        </div>
+    <!-- Section: Airport Drop-off & Pickup Fees Table -->
+    <section class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-5 border-b border-slate-100">
+        <h2 class="text-lg font-extrabold text-navy-900">Airport Drop-off &amp; Pickup Fees</h2>
+        <p class="text-xs text-slate-500">Airport pickups include a £14 Meet &amp; Greet fee instead of the drop-off fee.</p>
       </div>
-      <p id="time-hint" class="text-[11px] text-slate-500 -mt-2">Online bookings require at least 12 hours advance notice.</p>
-
-      <div class="grid grid-cols-2 gap-2.5">
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Passengers</label>
-          <select id="passengers" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none">
-            <option value="1">1 Passenger</option>
-            <option value="2" selected>2 Passengers</option>
-            <option value="3">3 Passengers</option>
-            <option value="4">4 Passengers</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Suitcases</label>
-          <select id="luggage" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none">
-            <option value="0">0 Suitcases</option>
-            <option value="1">1 Suitcase</option>
-            <option value="2" selected>2 Suitcases</option>
-            <option value="3">3 Suitcases</option>
-            <option value="4">4 Suitcases</option>
-          </select>
-        </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-600 uppercase text-[10px] tracking-wider">
+            <tr>
+              <th class="px-5 py-3 font-extrabold">Airport</th>
+              <th class="px-5 py-3 font-extrabold">Drop-off Fee</th>
+              <th class="px-5 py-3 font-extrabold">Crossing / Tunnel</th>
+              <th class="px-5 py-3 font-extrabold">Pickup Meet &amp; Greet</th>
+              <th class="px-5 py-3 font-extrabold text-right">Details</th>
+            </tr>
+          </thead>
+          <tbody id="dropoff-fees-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
       </div>
+    </section>
 
-      <div class="space-y-2.5 pt-2 border-t border-slate-100">
-        <input type="text" id="customer_name" required placeholder="Full Name *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-gold-500">
-        <div class="grid grid-cols-2 gap-2.5">
-          <input type="tel" id="customer_phone" required placeholder="Mobile Phone *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-gold-500">
-          <input type="email" id="customer_email" required placeholder="Email *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:ring-2 focus:ring-gold-500">
-        </div>
-        <div>
-          <label id="flight-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Flight Number (Optional)</label>
-          <input type="text" id="flight_number" placeholder="Flight Number (Optional, e.g. BA2740)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
-        </div>
-      </div>
-
-      <button type="submit" id="submit-btn" class="w-full py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-extrabold text-sm shadow-lg transition-all active:scale-95">
-        Confirm Booking
-      </button>
-      <p id="payment-policy-note" class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5 font-semibold text-center">
-        Card payment via Stripe is required after operator acceptance. Free cancellation up to 6 hours before pickup (100% refund). Within 6 hours of pickup: no refund (0%).
-      </p>
-    </form>
   </main>
+
+  <footer class="bg-navy-900 text-slate-300 text-xs py-6 px-4 mt-auto">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="font-bold text-white">Kent Airport<span class="text-gold-400">Journeys</span> · <span class="font-normal text-slate-400">kentairportjourneys.co.uk</span></div>
+      <div class="flex flex-wrap items-center justify-center gap-4 text-[11px]">
+        <a href="gatwick.html" class="hover:text-white">Gatwick</a>
+        <a href="heathrow.html" class="hover:text-white">Heathrow</a>
+        <a href="stansted.html" class="hover:text-white">Stansted</a>
+        <a href="luton.html" class="hover:text-white">Luton</a>
+        <a href="london-city.html" class="hover:text-white">London City</a>
+        <a href="https://wa.me/447386966115" target="_blank" rel="noopener" class="text-gold-400 hover:underline">WhatsApp</a>
+      </div>
+    </div>
+  </footer>
 
   <script>
     const API_BASE = 'https://ft-api.nicumarcu15.workers.dev';
@@ -410,6 +561,14 @@
     const LONDON_ZONES_WITH_DARTFORD = new Set(['LON_C', 'LON_N', 'LON_E']);
     const LONDON_CONGESTION_ZONES = new Set(['LON_C']);
     const HOSPITAL_CODES = new Set(['WHH', 'BHD', 'KCH']);
+
+    const AIRPORT_PAGES = {
+      LGW: 'gatwick.html',
+      LHR: 'heathrow.html',
+      STN: 'stansted.html',
+      LTN: 'luton.html',
+      LCY: 'london-city.html'
+    };
 
     const CITY_OFFSETS = {
       Folkestone: 0,
@@ -435,7 +594,7 @@
     let orderedFares = [];
     let bookingDirection = 'from_folkestone';
     let soundEnabled = true;
-    let trackedRef = String(localStorage.getItem('kaj_last_ref') || localStorage.getItem('ft_last_ref') || '').trim().toUpperCase();
+    let trackedRef = String(localStorage.getItem('kaj_last_ref') || '').trim().toUpperCase();
     let lastKnownStatus = null;
     let currentTrackedBooking = null;
     let trackTimer = null;
@@ -479,6 +638,92 @@
     function formatGBP(amount) {
       const n = Number(amount || 0);
       return Number.isInteger(n) ? `£${n}` : `£${n.toFixed(2)}`;
+    }
+
+    function selectRouteFromCard(code, city = 'Folkestone') {
+      closeSubViews();
+      const cityEl = document.getElementById('pickup_city');
+      const destEl = document.getElementById('destination');
+      if (cityEl && Object.prototype.hasOwnProperty.call(CITY_OFFSETS, city)) cityEl.value = city;
+      if (destEl && faresMap[code]) destEl.value = code;
+      setDirection('from_folkestone');
+      document.getElementById('booking-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderMarketingSections() {
+      const airports = orderedFares.filter(f => isAirportFare(f.code, f));
+
+      // 1. Folkestone Airport Cards
+      const cardsEl = document.getElementById('airport-cards-grid');
+      if (cardsEl) {
+        cardsEl.innerHTML = airports.map(fare => {
+          const code = String(fare.code).toUpperCase();
+          const base = Number(fare.estate_fare || 0);
+          const page = AIRPORT_PAGES[code] || '#';
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">From Folkestone</div>
+                <div class="text-sm font-extrabold text-navy-900 mt-0.5">${fare.name}</div>
+                <div class="text-2xl font-black text-navy-900 mt-2">${formatGBP(base)}</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Standard car · Max 4 pax</div>
+              </div>
+              <div class="flex flex-col gap-1.5 pt-2 border-t border-slate-100">
+                <button type="button" onclick="selectRouteFromCard('${code}', 'Folkestone')" class="w-full py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-extrabold transition">Book Now</button>
+                ${page !== '#' ? `<a href="${page}" class="w-full py-1.5 text-center rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-[11px] font-bold transition">Airport Info →</a>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. Prices by Town
+      const townsEl = document.getElementById('town-prices-grid');
+      if (townsEl) {
+        townsEl.innerHTML = Object.entries(CITY_OFFSETS).map(([city, offset]) => `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h3 class="text-sm font-extrabold text-navy-900">${city}</h3>
+              <span class="text-[10px] font-bold text-slate-400 uppercase">To Airports</span>
+            </div>
+            <ul class="divide-y divide-slate-100 text-xs">
+              ${airports.map(fare => {
+                const code = String(fare.code).toUpperCase();
+                const price = Number(fare.estate_fare || 0) + Number(offset || 0);
+                return `
+                  <li class="py-1.5 flex items-center justify-between gap-2">
+                    <button type="button" onclick="selectRouteFromCard('${code}', '${city}')" class="text-left text-slate-700 hover:text-navy-900 font-semibold">${fare.name.replace(' Airport', '')}</button>
+                    <span class="font-black text-navy-900">${formatGBP(price)}</span>
+                  </li>
+                `;
+              }).join('')}
+            </ul>
+          </div>
+        `).join('');
+      }
+
+      // 3. Airport Drop-off Fees Table
+      const tbody = document.getElementById('dropoff-fees-tbody');
+      if (tbody) {
+        tbody.innerHTML = airports.map(fare => {
+          const code = String(fare.code).toUpperCase();
+          const drop = Number(fare.dropoff_fee || 0);
+          const tunnelFee = Number(fare.dartford_fee || 0);
+          const tunnelName = tunnelFee > 0 ? `${getTunnelLabel(code, fare)} (${formatGBP(tunnelFee)})` : '—';
+          const page = AIRPORT_PAGES[code] || '#';
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-5 py-3 font-bold text-navy-900">${fare.name}</td>
+              <td class="px-5 py-3 font-semibold text-slate-700">${drop > 0 ? formatGBP(drop) : 'Included / £0'}</td>
+              <td class="px-5 py-3 text-slate-600">${tunnelName}</td>
+              <td class="px-5 py-3 font-semibold text-amber-700">${formatGBP(MEET_AND_GREET_FEE)}</td>
+              <td class="px-5 py-3 text-right">
+                ${page !== '#' ? `<a href="${page}" class="text-navy-900 font-bold hover:underline">View →</a>` : '—'}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
     }
 
     function getSortRank(fare) {
@@ -684,7 +929,6 @@
         if (el) { el.required = needs; if (!needs) el.value = ''; }
       });
 
-      // La rutele de Londra, câmpurile de adresă/postcode din Kent nu sunt obligatorii
       const londonZone = isLondonZoneFare(code, fare);
       const addrEl = document.getElementById('pickup_address');
       const pcEl = document.getElementById('pickup_postcode');
@@ -699,7 +943,6 @@
       const panelRoute = document.getElementById('panel-route');
       if (!slotPickup || !slotDropoff || !panelKent || !panelRoute) return;
 
-      // Slot 1 este mereu Pickup, Slot 2 este mereu Drop-off
       if (isTo) {
         if (panelRoute.parentElement !== slotPickup) slotPickup.appendChild(panelRoute);
         if (panelKent.parentElement !== slotDropoff) slotDropoff.appendChild(panelKent);
@@ -786,7 +1029,7 @@
       const el = document.getElementById('fares-list-view');
       const sub = document.getElementById('fares-subtitle');
       const city = getActiveCity();
-      if (sub) sub.textContent = `From ${city} (Estate car, up to 4 pax). Airport pickups include £14 Meet & Greet instead of drop-off.`;
+      if (sub) sub.textContent = `From ${city} (Standard car, max 4 passengers). Airport pickups include £14 Meet & Greet instead of drop-off.`;
       if (!el || !orderedFares.length) return;
       el.innerHTML = orderedFares.map(fare => {
         const calc = calculateBreakdown(fare.code, fare, bookingDirection);
@@ -948,8 +1191,16 @@
         select.appendChild(opt);
       }
       if (currentVal && faresMap[currentVal]) select.value = currentVal;
+
+      // Support ?dest=LGW from dedicated airport pages
+      const urlDest = new URLSearchParams(window.location.search).get('dest');
+      if (urlDest && faresMap[urlDest.toUpperCase()]) {
+        select.value = urlDest.toUpperCase();
+      }
+
       setDirection(bookingDirection);
       renderFaresList();
+      renderMarketingSections();
     }
 
     async function loadFares() {
@@ -1082,7 +1333,10 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            ref: booking.ref, booking_ref: booking.ref, customer_email: booking.customer_email || null,
+            source_site: SOURCE_SITE,
+            ref: booking.ref,
+            booking_ref: booking.ref,
+            customer_email: booking.customer_email || null,
             success_url: `${base}?payment=success&ref=${encodeURIComponent(booking.ref)}`,
             cancel_url: `${base}?payment=cancelled&ref=${encodeURIComponent(booking.ref)}`
           })
@@ -1151,7 +1405,9 @@
       document.getElementById('pickup_date')?.addEventListener('change', updatePriceBox);
       document.getElementById('pickup_time')?.addEventListener('change', updatePriceBox);
       document.getElementById('booking-form')?.addEventListener('submit', handleBookingSubmit);
-      if (trackedRef) openTrackView(trackedRef);
+      const urlRef = new URLSearchParams(window.location.search).get('ref');
+      if (urlRef) openTrackView(urlRef);
+      else if (trackedRef) openTrackView(trackedRef);
     });
   </script>
 </body>
