@@ -519,7 +519,7 @@
     <section class="space-y-4">
       <div>
         <h2 class="text-xl font-extrabold text-navy-900">Fixed Prices by Town</h2>
-        <p class="text-xs text-slate-500">Base fares for our standard car before optional crossing, congestion or Meet &amp; Greet fees.</p>
+        <p class="text-xs text-slate-500">Fixed fares for our standard car before optional crossing, congestion or Meet &amp; Greet fees.</p>
       </div>
       <div id="town-prices-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
     </section>
@@ -646,11 +646,6 @@
 
     function getCityOffset(city = getActiveCity()) {
       return Number(CITY_OFFSETS[city] || 0);
-    }
-
-    function offsetLabel(city) {
-      const off = getCityOffset(city);
-      return off > 0 ? `+${formatGBP(off)} base` : 'Base fare';
     }
 
     function formatGBP(amount) {
@@ -1086,7 +1081,7 @@
           <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden">
             <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
               <span class="font-extrabold text-navy-900">${city}</span>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${offsetLabel(city)}</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Fixed Fare</span>
             </div>
             <div class="divide-y divide-slate-100 p-1.5">${rows}</div>
           </div>
@@ -1183,11 +1178,12 @@
     function refreshDestinationOptionLabels() {
       const select = document.getElementById('destination');
       if (!select) return;
+      const city = getActiveCity();
       for (const opt of select.options) {
         if (!opt.value || !faresMap[opt.value]) continue;
         const fare = faresMap[opt.value];
         const calc = calculateBreakdown(fare.code, fare, bookingDirection);
-        opt.textContent = `${fare.name} — ${formatGBP(calc.total)}`;
+        opt.textContent = `${city} → ${fare.name} · ${formatGBP(calc.total)}`;
       }
     }
 
@@ -1203,8 +1199,8 @@
       }
       const calc = calculateBreakdown(code, fare, bookingDirection);
       document.getElementById('total-price').textContent = formatGBP(calc.total);
-      document.getElementById('price-breakdown').textContent = `From ${calc.city} · All required fees included`;
-      const rows = [`<div class="flex justify-between"><span>Base fare (${calc.city})</span><span class="font-bold">${formatGBP(calc.base)}</span></div>`];
+      document.getElementById('price-breakdown').textContent = `${calc.city} → ${fare.name}`;
+      const rows = [`<div class="flex justify-between"><span>Fixed fare (${calc.city})</span><span class="font-bold">${formatGBP(calc.base)}</span></div>`];
       if (calc.dropoff > 0) rows.push(`<div class="flex justify-between"><span>Airport drop-off fee</span><span class="font-bold">${formatGBP(calc.dropoff)}</span></div>`);
       if (calc.tunnel > 0) rows.push(`<div class="flex justify-between"><span>${calc.tunnelLabel} (est. UK)</span><span class="font-bold">${formatGBP(calc.tunnel)}</span></div>`);
       if (calc.congestion > 0) rows.push(`<div class="flex justify-between text-amber-300"><span>Congestion Charge (est. UK)</span><span class="font-bold">${formatGBP(calc.congestion)}</span></div>`);
@@ -1231,12 +1227,13 @@
       orderedFares = Array.from(byCode.values()).sort((a, b) => getSortRank(a) - getSortRank(b) || String(a.name).localeCompare(String(b.name)));
       const select = document.getElementById('destination');
       const currentVal = select.value;
+      const city = getActiveCity();
       select.innerHTML = '<option value="">Select destination...</option>';
       for (const fare of orderedFares) {
         faresMap[fare.code] = fare;
         const opt = document.createElement('option');
         opt.value = fare.code;
-        opt.textContent = `${fare.name} — ${formatGBP(calculateBreakdown(fare.code, fare, bookingDirection).total)}`;
+        opt.textContent = `${city} → ${fare.name} · ${formatGBP(calculateBreakdown(fare.code, fare, bookingDirection).total)}`;
         select.appendChild(opt);
       }
       if (currentVal && faresMap[currentVal]) select.value = currentVal;
@@ -1312,7 +1309,7 @@
       const prefixes = [];
       if (isToFolkestone) prefixes.push('[TO FOLKESTONE]');
       if (zoneFull) prefixes.push(`[LON_ZONE: ${zoneFull}]`);
-      if (calc.cityOffset > 0) prefixes.push(`[CITY: ${rawCity} +£${calc.cityOffset}]`);
+      if (calc.cityOffset > 0) prefixes.push(`[CITY: ${rawCity}]`);
 
       const payload = {
         source_site: SOURCE_SITE,
