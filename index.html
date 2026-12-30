@@ -261,61 +261,72 @@
 
       <div id="error-box" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
 
-      <!-- 1. Pickup (FIXED FIRST) -->
-      <div id="section-address" class="space-y-2.5 rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
-        <div id="address-section-badge" class="text-[10px] font-black uppercase tracking-wider text-navy-900">Pickup</div>
-        <div>
-          <label id="address-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Street Address (Kent) *</label>
-          <input type="text" id="pickup_address" required placeholder="e.g. 24 Sandgate Road" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-gold-500">
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label id="city-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Town *</label>
-            <select id="pickup_city" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
-              <option value="Folkestone" selected>Folkestone</option>
-              <option value="Dover">Dover</option>
-              <option value="Ashford">Ashford</option>
-              <option value="Canterbury">Canterbury</option>
-            </select>
-          </div>
-          <div>
-            <label id="postcode-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Postcode *</label>
-            <input type="text" id="pickup_postcode" required placeholder="CT20 1DP" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
-          </div>
-        </div>
+      <!-- Slot 1 (ALWAYS TOP: PICKUP) -->
+      <div id="slot-pickup" class="space-y-2.5 rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+        <div class="text-[10px] font-black uppercase tracking-wider text-navy-900">Pickup</div>
       </div>
 
-      <!-- 2. Drop-off (FIXED SECOND) -->
-      <div id="section-airport" class="space-y-2.5 rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
-        <div id="airport-section-badge" class="text-[10px] font-black uppercase tracking-wider text-navy-900">Drop-off</div>
-        <div>
-          <label id="dest-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Airport or London Destination *</label>
-          <select id="destination" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
-            <option value="">Loading fares...</option>
-          </select>
-        </div>
+      <!-- Slot 2 (ALWAYS BOTTOM: DROP-OFF) -->
+      <div id="slot-dropoff" class="space-y-2.5 rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+        <div class="text-[10px] font-black uppercase tracking-wider text-navy-900">Drop-off</div>
+      </div>
 
-        <div id="terminal-wrap">
-          <label id="terminal-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Airport Terminal *</label>
-          <select id="terminal" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
-            <option value="">Select Terminal *</option>
-          </select>
-        </div>
-
-        <!-- Manual Full Address for London Zones -->
-        <div id="zone-address-wrap" class="hidden space-y-2 pt-2.5 mt-1 border-t border-slate-200">
+      <!-- Source Templates (moved into slot-pickup / slot-dropoff by setDirection) -->
+      <div id="templates-pool" class="hidden">
+        <!-- Kent Town / Address Block -->
+        <div id="panel-kent" class="space-y-2.5">
           <div>
-            <label id="zone-address-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">London Street Address *</label>
-            <input type="text" id="zone_street_address" placeholder="e.g. 10 Downing Street" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-gold-500">
+            <label id="address-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Street Address (Kent) *</label>
+            <input type="text" id="pickup_address" required placeholder="e.g. 24 Sandgate Road" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-gold-500">
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label id="zone-city-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Area / Borough *</label>
-              <input type="text" id="zone_city" placeholder="e.g. Stratford" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-gold-500">
+              <label id="city-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Town *</label>
+              <select id="pickup_city" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
+                <option value="Folkestone" selected>Folkestone</option>
+                <option value="Dover">Dover</option>
+                <option value="Ashford">Ashford</option>
+                <option value="Canterbury">Canterbury</option>
+              </select>
             </div>
             <div>
-              <label id="zone-postcode-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">London Postcode *</label>
-              <input type="text" id="zone_postcode" placeholder="e.g. E20 1EJ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
+              <label id="postcode-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Postcode *</label>
+              <input type="text" id="pickup_postcode" required placeholder="CT20 1DP" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Airport / London Route Block -->
+        <div id="panel-route" class="space-y-2.5">
+          <div>
+            <label id="dest-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Airport or London Destination *</label>
+            <select id="destination" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
+              <option value="">Loading fares...</option>
+            </select>
+          </div>
+
+          <div id="terminal-wrap">
+            <label id="terminal-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Airport Terminal *</label>
+            <select id="terminal" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
+              <option value="">Select Terminal *</option>
+            </select>
+          </div>
+
+          <!-- London Route Address Only (no Kent fields needed) -->
+          <div id="zone-address-wrap" class="hidden space-y-2 pt-2.5 mt-1 border-t border-slate-200">
+            <div>
+              <label id="zone-address-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">London Street Address *</label>
+              <input type="text" id="zone_street_address" placeholder="e.g. 10 Downing Street" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-gold-500">
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label id="zone-city-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Area / Borough *</label>
+                <input type="text" id="zone_city" placeholder="e.g. Stratford" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:ring-2 focus:ring-gold-500">
+              </div>
+              <div>
+                <label id="zone-postcode-label" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">London Postcode *</label>
+                <input type="text" id="zone_postcode" placeholder="e.g. E20 1EJ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
+              </div>
             </div>
           </div>
         </div>
@@ -492,6 +503,10 @@
     }
 
     function isAirportFare(code, fare) { return getTerminalsForFare(code, fare).length > 0; }
+    function isLondonZoneFare(code, fare) {
+      const upperCode = String(code || '').trim().toUpperCase();
+      return upperCode.startsWith('LON_') || String(fare?.category || '').trim().toLowerCase() === 'london';
+    }
     function isHospitalFare(code, fare) {
       const upperCode = String(code || '').trim().toUpperCase();
       return String(fare?.category || '').trim().toLowerCase() === 'hospital' || HOSPITAL_CODES.has(upperCode) || String(fare?.name || '').toLowerCase().includes('hospital');
@@ -509,8 +524,6 @@
         .trim();
       return { zoneAddress, cleaned };
     }
-
-    function isAirportPickupBooking(booking) { return Boolean(booking); }
 
     function getTunnelLabel(code, fare) {
       const upperCode = String(code || '').trim().toUpperCase();
@@ -670,6 +683,30 @@
         const el = document.getElementById(id);
         if (el) { el.required = needs; if (!needs) el.value = ''; }
       });
+
+      // La rutele de Londra, câmpurile de adresă/postcode din Kent nu sunt obligatorii
+      const londonZone = isLondonZoneFare(code, fare);
+      const addrEl = document.getElementById('pickup_address');
+      const pcEl = document.getElementById('pickup_postcode');
+      if (addrEl) addrEl.required = !londonZone;
+      if (pcEl) pcEl.required = !londonZone;
+    }
+
+    function mountDirectionPanels(isTo) {
+      const slotPickup = document.getElementById('slot-pickup');
+      const slotDropoff = document.getElementById('slot-dropoff');
+      const panelKent = document.getElementById('panel-kent');
+      const panelRoute = document.getElementById('panel-route');
+      if (!slotPickup || !slotDropoff || !panelKent || !panelRoute) return;
+
+      // Slot 1 este mereu Pickup, Slot 2 este mereu Drop-off
+      if (isTo) {
+        if (panelRoute.parentElement !== slotPickup) slotPickup.appendChild(panelRoute);
+        if (panelKent.parentElement !== slotDropoff) slotDropoff.appendChild(panelKent);
+      } else {
+        if (panelKent.parentElement !== slotPickup) slotPickup.appendChild(panelKent);
+        if (panelRoute.parentElement !== slotDropoff) slotDropoff.appendChild(panelRoute);
+      }
     }
 
     function setDirection(dir) {
@@ -687,23 +724,25 @@
         ? 'py-2.5 px-2 rounded-xl text-xs font-extrabold bg-navy-900 text-white shadow-sm transition'
         : 'py-2.5 px-2 rounded-xl text-xs font-extrabold text-slate-600 hover:text-navy-900 transition';
 
-      // Ordinea casetelor rămâne FIXĂ: Pickup sus, Drop-off jos, indiferent de sens.
-      document.getElementById('address-section-badge').textContent = 'Pickup';
-      document.getElementById('airport-section-badge').textContent = 'Drop-off';
+      mountDirectionPanels(isTo);
 
       document.getElementById('form-subtitle').textContent = isTo
-        ? `Airport / London pickup → Drop-off in ${city}`
+        ? `Pickup at airport or London → Drop-off in ${city}`
         : `Pickup in ${city} → Drop-off at airport or London`;
 
-      document.getElementById('address-label').textContent = isTo
-        ? 'Drop-off Street Address (Kent) *'
-        : 'Street Address (Kent) *';
       document.getElementById('dest-label').textContent = isTo
-        ? 'Pickup Airport or London Destination *'
-        : 'Airport or London Destination *';
+        ? 'Pickup Airport or London Route *'
+        : 'Drop-off Airport or London Route *';
       document.getElementById('terminal-label').textContent = isTo
         ? 'Arrival Terminal *'
         : 'Airport Terminal *';
+
+      document.getElementById('address-label').textContent = isTo
+        ? 'Drop-off Street Address (Kent) *'
+        : 'Pickup Street Address (Kent) *';
+      document.getElementById('postcode-label').textContent = isTo
+        ? 'Drop-off Postcode *'
+        : 'Pickup Postcode *';
 
       const flightLabel = document.getElementById('flight-label');
       const flightInput = document.getElementById('flight_number');
