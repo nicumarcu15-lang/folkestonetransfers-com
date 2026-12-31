@@ -683,13 +683,23 @@
       return code;
     }
 
+    function findFareEntry(rawCode) {
+      const clean = String(rawCode || '').trim().toUpperCase();
+      if (!clean) return null;
+      if (faresMap[clean]) return faresMap[clean];
+      const norm = normalizeFareKey({ code: clean });
+      if (faresMap[norm]) return faresMap[norm];
+      return orderedFares.find(f => String(f.api_code || '').toUpperCase() === clean) || null;
+    }
+
     function selectRouteFromCard(code, city = 'Folkestone') {
       closeSubViews();
+      clearError();
       const cityEl = document.getElementById('pickup_city');
       const destEl = document.getElementById('destination');
-      const norm = normalizeFareKey({ code });
+      const fare = findFareEntry(code);
       if (cityEl && Object.prototype.hasOwnProperty.call(CITY_OFFSETS, city)) cityEl.value = city;
-      if (destEl && faresMap[norm]) destEl.value = norm;
+      if (destEl && fare) destEl.value = fare.code;
       setDirection('from_folkestone');
       document.getElementById('booking-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -1027,7 +1037,7 @@
       const isTo = bookingDirection === 'to_folkestone';
       const city = getActiveCity();
       const code = document.getElementById('destination')?.value || '';
-      const fare = faresMap[code];
+      const fare = findFareEntry(code);
       const airport = isAirportFare(code, fare);
 
       document.getElementById('dir-from-folkestone').className = !isTo
@@ -1209,7 +1219,8 @@
     function updateTerminalOptions(code) {
       const wrap = document.getElementById('terminal-wrap');
       const select = document.getElementById('terminal');
-      const list = getTerminalsForFare(code, faresMap[code]);
+      const fare = findFareEntry(code);
+      const list = getTerminalsForFare(code, fare);
       if (list.length) {
         wrap.classList.remove('hidden');
         select.required = true;
@@ -1226,8 +1237,9 @@
       if (!select) return;
       const city = getActiveCity();
       for (const opt of select.options) {
-        if (!opt.value || !faresMap[opt.value]) continue;
-        const fare = faresMap[opt.value];
+        if (!opt.value) continue;
+        const fare = findFareEntry(opt.value);
+        if (!fare) continue;
         const calc = calculateBreakdown(fare.code, fare, bookingDirection);
         opt.textContent = formatRouteLabel(fare, city, bookingDirection, calc.total);
       }
@@ -1235,7 +1247,7 @@
 
     function updatePriceBox() {
       const code = document.getElementById('destination')?.value || '';
-      const fare = faresMap[code];
+      const fare = findFareEntry(code);
       const feesListEl = document.getElementById('fees-list');
       if (!fare) {
         document.getElementById('total-price').textContent = '£0';
@@ -1243,7 +1255,7 @@
         feesListEl?.classList.add('hidden');
         return;
       }
-      const calc = calculateBreakdown(code, fare, bookingDirection);
+      const calc = calculateBreakdown(fare.code, fare, bookingDirection);
       document.getElementById('total-price').textContent = formatGBP(calc.total);
       document.getElementById('price-breakdown').textContent = formatRouteLabel(fare, calc.city, bookingDirection);
       const rows = [`<div class="flex justify-between"><span>Fixed fare (${calc.city})</span><span class="font-bold">${formatGBP(calc.base)}</span></div>`];
@@ -1260,24 +1272,24 @@
       const byKey = new Map();
 
       for (const f of (Array.isArray(rawList) ? rawList : [])) {
-        const code = String(f?.code || '').trim().toUpperCase();
+        const rawCode = String(f?.code || '').trim().toUpperCase();
         const cat = String(f?.category || '').trim().toLowerCase();
         const name = String(f?.name || '').trim().toLowerCase();
-        if (!code || code === 'ASH_INT' || HOSPITAL_CODES.has(code)) continue;
+        if (!rawCode || rawCode === 'ASH_INT' || HOSPITAL_CODES.has(rawCode)) continue;
         if (cat === 'hospital' || cat === 'local' || name.includes('hospital')) continue;
-        if (code.startsWith('LOCAL_') || code.startsWith('SHORT_') || code.startsWith('TOWN_')) continue;
+        if (rawCode.startsWith('LOCAL_') || rawCode.startsWith('SHORT_') || rawCode.startsWith('TOWN_')) continue;
 
         const key = normalizeFareKey(f);
         if (!key) continue;
 
-        const isVariant = /_(DROP|PICKUP|MG|M&G|RET|RETURN)$/.test(code);
+        const isVariant = /_(DROP|PICKUP|MG|M&G|RET|RETURN)$/.test(rawCode);
         if (!byKey.has(key) || !isVariant) {
-          byKey.set(key, { ...f, code: key });
+          byKey.set(key, { ...f, code: key, api_code: rawCode });
         }
       }
 
       for (const f of FALLBACK_FARES) {
-        if (!byKey.has(f.code)) byKey.set(f.code, { ...f });
+        if (!byKey.has(f.code)) byKey.set(f.code, { ...f, api_code: f.code });
       }
 
       for (const [airportCode, baseFare] of Object.entries(AIRPORT_BASE_FARES_FOLKESTONE)) {
@@ -1341,12 +1353,23 @@
       if (timeInput && !timeInput.value) { timeInput.value = `${String(minDate.getHours()).padStart(2, '0')}:${String(minDate.getMinutes()).padStart(2, '0')}`; }
     }
 
+    async function submitBookingPayload(payload) {
+      const res = await fetch(`${API_BASE}/api/bookings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      return { res, data };
+    }
+
     async function handleBookingSubmit(e) {
       e.preventDefault();
       clearError();
-      const destCode = document.getElementById('destination').value;
-      const fare = faresMap[destCode];
+      const rawDest = String(document.getElementById('destination').value || '').trim().toUpperCase();
+      const fare = findFareEntry(rawDest);
       if (!fare) return showError('Please select a valid destination.');
+      const destCode = fare.code;
 
       const calc = calculateBreakdown(destCode, fare, bookingDirection);
       const isToFolkestone = bookingDirection === 'to_folkestone';
@@ -1381,6 +1404,7 @@
       if (zoneFull) prefixes.push(`[LON_ZONE: ${zoneFull}]`);
       if (calc.cityOffset > 0) prefixes.push(`[CITY: ${rawCity}]`);
 
+      const apiDestCode = fare.api_code || destCode;
       const payload = {
         source_site: SOURCE_SITE,
         customer_name: document.getElementById('customer_name').value.trim(),
@@ -1393,7 +1417,8 @@
         pickup_address: prefixes.length ? `${prefixes.join(' ')} ${rawAddress}` : rawAddress,
         pickup_city: rawCity,
         pickup_postcode: rawPostcode,
-        destination_code: destCode,
+        destination_code: apiDestCode,
+        destination_name: fare.name,
         terminal: (isToFolkestone && calc.airport) ? `PICKUP (${terminalVal})` : terminalVal,
         pickup_datetime: pickupDateObj.toISOString(),
         passengers: Number(document.getElementById('passengers').value || 1),
@@ -1404,8 +1429,11 @@
       const btn = document.getElementById('submit-btn');
       btn.disabled = true; btn.textContent = 'Submitting...';
       try {
-        const res = await fetch(`${API_BASE}/api/bookings`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        const data = await res.json();
+        let { res, data } = await submitBookingPayload(payload);
+        if ((!res.ok || !data?.ok) && /destina[tț]ie invalid/i.test(String(data?.error || '')) && payload.destination_code !== destCode) {
+          payload.destination_code = destCode;
+          ({ res, data } = await submitBookingPayload(payload));
+        }
         if (!res.ok || !data?.ok) throw new Error(data?.error || 'Could not submit booking.');
         lastKnownStatus = data.status || 'Pending';
         saveBookingRef(data.ref, fare.name);
@@ -1515,8 +1543,9 @@
       loadFares();
       updateHistoryCountBadge();
       renderMyBookingsBar();
-      document.getElementById('destination')?.addEventListener('change', () => setDirection(bookingDirection));
-      document.getElementById('pickup_city')?.addEventListener('change', () => { refreshDestinationOptionLabels(); updatePriceBox(); renderFaresList(); setDirection(bookingDirection); });
+      document.getElementById('destination')?.addEventListener('change', () => { clearError(); setDirection(bookingDirection); });
+      document.getElementById('terminal')?.addEventListener('change', () => { clearError(); updatePriceBox(); });
+      document.getElementById('pickup_city')?.addEventListener('change', () => { clearError(); refreshDestinationOptionLabels(); updatePriceBox(); renderFaresList(); setDirection(bookingDirection); });
       document.getElementById('pickup_date')?.addEventListener('change', updatePriceBox);
       document.getElementById('pickup_time')?.addEventListener('change', updatePriceBox);
       document.getElementById('booking-form')?.addEventListener('submit', handleBookingSubmit);
