@@ -590,6 +590,19 @@
       Canterbury: 30
     };
 
+    const WORKER_DEST_CODES = {
+      LGW: 'Gatwick',
+      LHR: 'Heathrow',
+      LCY: 'LondonCity',
+      LTN: 'Luton',
+      STN: 'Stansted',
+      LON_C: 'LON_C',
+      LON_E: 'LON_E',
+      LON_N: 'LON_N',
+      LON_S: 'LON_S',
+      LON_W: 'LON_W'
+    };
+
     const AIRPORT_BASE_FARES_FOLKESTONE = {
       LGW: 110,
       LHR: 135,
@@ -672,7 +685,7 @@
       const rawName = String(fare?.name || '').toLowerCase();
       if (code === 'LGW' || code === 'GATWICK' || rawName.includes('gatwick')) return 'LGW';
       if (code === 'LHR' || code === 'HEATHROW' || rawName.includes('heathrow')) return 'LHR';
-      if (code === 'LCY' || code === 'LONDON_CITY' || rawName.includes('london city') || rawName.includes('city airport')) return 'LCY';
+      if (code === 'LCY' || code === 'LONDON_CITY' || code === 'LONDONCITY' || rawName.includes('london city') || rawName.includes('city airport')) return 'LCY';
       if (code === 'LTN' || code === 'LUTON' || rawName.includes('luton')) return 'LTN';
       if (code === 'STN' || code === 'STANSTED' || rawName.includes('stansted')) return 'STN';
       if (code === 'LON_C' || rawName.includes('london central')) return 'LON_C';
@@ -684,12 +697,13 @@
     }
 
     function findFareEntry(rawCode) {
-      const clean = String(rawCode || '').trim().toUpperCase();
+      const clean = String(rawCode || '').trim();
       if (!clean) return null;
-      if (faresMap[clean]) return faresMap[clean];
-      const norm = normalizeFareKey({ code: clean });
+      const upper = clean.toUpperCase();
+      if (faresMap[upper]) return faresMap[upper];
+      const norm = normalizeFareKey({ code: upper });
       if (faresMap[norm]) return faresMap[norm];
-      return orderedFares.find(f => String(f.api_code || '').toUpperCase() === clean) || null;
+      return orderedFares.find(f => String(f.api_code || '').toUpperCase() === upper) || null;
     }
 
     function selectRouteFromCard(code, city = 'Folkestone') {
@@ -1272,7 +1286,8 @@
       const byKey = new Map();
 
       for (const f of (Array.isArray(rawList) ? rawList : [])) {
-        const rawCode = String(f?.code || '').trim().toUpperCase();
+        const rawApiCode = String(f?.code || '').trim();
+        const rawCode = rawApiCode.toUpperCase();
         const cat = String(f?.category || '').trim().toLowerCase();
         const name = String(f?.name || '').trim().toLowerCase();
         if (!rawCode || rawCode === 'ASH_INT' || HOSPITAL_CODES.has(rawCode)) continue;
@@ -1284,12 +1299,12 @@
 
         const isVariant = /_(DROP|PICKUP|MG|M&G|RET|RETURN)$/.test(rawCode);
         if (!byKey.has(key) || !isVariant) {
-          byKey.set(key, { ...f, code: key, api_code: key });
+          byKey.set(key, { ...f, code: key, api_code: rawApiCode || WORKER_DEST_CODES[key] || key });
         }
       }
 
       for (const f of FALLBACK_FARES) {
-        if (!byKey.has(f.code)) byKey.set(f.code, { ...f, api_code: f.code });
+        if (!byKey.has(f.code)) byKey.set(f.code, { ...f, api_code: WORKER_DEST_CODES[f.code] || f.code });
       }
 
       for (const [airportCode, baseFare] of Object.entries(AIRPORT_BASE_FARES_FOLKESTONE)) {
@@ -1366,7 +1381,7 @@
     async function handleBookingSubmit(e) {
       e.preventDefault();
       clearError();
-      const rawDest = String(document.getElementById('destination').value || '').trim().toUpperCase();
+      const rawDest = String(document.getElementById('destination').value || '').trim();
       const fare = findFareEntry(rawDest);
       if (!fare) return showError('Please select a valid destination.');
       const destCode = fare.code;
@@ -1404,6 +1419,7 @@
       if (zoneFull) prefixes.push(`[LON_ZONE: ${zoneFull}]`);
       if (calc.cityOffset > 0) prefixes.push(`[CITY: ${rawCity}]`);
 
+      const workerCode = fare.api_code || WORKER_DEST_CODES[destCode] || destCode;
       const payload = {
         source_site: SOURCE_SITE,
         customer_name: document.getElementById('customer_name').value.trim(),
@@ -1416,7 +1432,7 @@
         pickup_address: prefixes.length ? `${prefixes.join(' ')} ${rawAddress}` : rawAddress,
         pickup_city: rawCity,
         pickup_postcode: rawPostcode,
-        destination_code: destCode,
+        destination_code: workerCode,
         destination_name: fare.name,
         terminal: (isToFolkestone && calc.airport) ? `PICKUP (${terminalVal})` : terminalVal,
         pickup_datetime: pickupDateObj.toISOString(),
