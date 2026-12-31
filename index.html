@@ -166,16 +166,16 @@
     <div class="kaj-ticker-track font-semibold">
       <span>Standard car · Max 4 passengers · Max 4 suitcases</span>
       <span>Folkestone → Gatwick from £110</span>
-      <span>Folkestone → Heathrow from £147</span>
-      <span>Folkestone → Stansted from £162</span>
-      <span>Folkestone → Luton from £196</span>
+      <span>Folkestone → Heathrow from £135</span>
+      <span>Folkestone → Stansted from £140</span>
+      <span>Folkestone → Luton from £175</span>
       <span>Folkestone → London City from £151.40</span>
       <span>Airport pickup Meet &amp; Greet £14 · Zero surge pricing</span>
       <span aria-hidden="true">Standard car · Max 4 passengers · Max 4 suitcases</span>
       <span aria-hidden="true">Folkestone → Gatwick from £110</span>
-      <span aria-hidden="true">Folkestone → Heathrow from £147</span>
-      <span aria-hidden="true">Folkestone → Stansted from £162</span>
-      <span aria-hidden="true">Folkestone → Luton from £196</span>
+      <span aria-hidden="true">Folkestone → Heathrow from £135</span>
+      <span aria-hidden="true">Folkestone → Stansted from £140</span>
+      <span aria-hidden="true">Folkestone → Luton from £175</span>
       <span aria-hidden="true">Folkestone → London City from £151.40</span>
       <span aria-hidden="true">Airport pickup Meet &amp; Greet £14 · Zero surge pricing</span>
     </div>
@@ -590,12 +590,21 @@
       Canterbury: 30
     };
 
+    // Preturi de baza Folkestone aliniate la JJ Taxis Standard Car (Londra ramane neatinsa)
+    const AIRPORT_BASE_FARES_FOLKESTONE = {
+      LGW: 110,
+      LHR: 135,
+      STN: 140,
+      LTN: 175,
+      LCY: 151.4
+    };
+
     const FALLBACK_FARES = [
       { code: 'LGW', category: 'airport', name: 'Gatwick Airport (LGW)', estate_fare: 110, dropoff_fee: 0, dartford_fee: 0 },
-      { code: 'LHR', category: 'airport', name: 'Heathrow Airport (LHR)', estate_fare: 147, dropoff_fee: 0, dartford_fee: 0 },
+      { code: 'LHR', category: 'airport', name: 'Heathrow Airport (LHR)', estate_fare: 135, dropoff_fee: 0, dartford_fee: 0 },
       { code: 'LCY', category: 'airport', name: 'London City Airport (LCY)', estate_fare: 151.4, dropoff_fee: 0, dartford_fee: 7 },
-      { code: 'LTN', category: 'airport', name: 'Luton Airport (LTN)', estate_fare: 196, dropoff_fee: 0, dartford_fee: 0 },
-      { code: 'STN', category: 'airport', name: 'Stansted Airport (STN)', estate_fare: 162, dropoff_fee: 0, dartford_fee: 0 },
+      { code: 'LTN', category: 'airport', name: 'Luton Airport (LTN)', estate_fare: 175, dropoff_fee: 0, dartford_fee: 0 },
+      { code: 'STN', category: 'airport', name: 'Stansted Airport (STN)', estate_fare: 140, dropoff_fee: 0, dartford_fee: 0 },
       { code: 'LON_S', category: 'london', name: 'London South', estate_fare: 100, dropoff_fee: 0, dartford_fee: 0 },
       { code: 'LON_E', category: 'london', name: 'London East', estate_fare: 115, dropoff_fee: 0, dartford_fee: 7 },
       { code: 'LON_W', category: 'london', name: 'London West', estate_fare: 120, dropoff_fee: 0, dartford_fee: 0 },
@@ -1269,7 +1278,14 @@
       }
 
       for (const f of FALLBACK_FARES) {
-        if (!byKey.has(f.code)) byKey.set(f.code, f);
+        if (!byKey.has(f.code)) byKey.set(f.code, { ...f });
+      }
+
+      // Aliniaza preturile de aeroport din Folkestone la tarifele JJ Taxis (Londra ramane neatinsa)
+      for (const [airportCode, jjFare] of Object.entries(AIRPORT_BASE_FARES_FOLKESTONE)) {
+        if (byKey.has(airportCode)) {
+          byKey.set(airportCode, { ...byKey.get(airportCode), estate_fare: jjFare });
+        }
       }
 
       orderedFares = Array.from(byKey.values()).sort(
