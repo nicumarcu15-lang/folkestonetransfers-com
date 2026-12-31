@@ -653,12 +653,29 @@
       return Number.isInteger(n) ? `£${n}` : `£${n.toFixed(2)}`;
     }
 
+    function normalizeFareKey(fare) {
+      const code = String(fare?.code || '').trim().toUpperCase();
+      const rawName = String(fare?.name || '').toLowerCase();
+      if (code === 'LGW' || rawName.includes('gatwick')) return 'LGW';
+      if (code === 'LHR' || rawName.includes('heathrow')) return 'LHR';
+      if (code === 'LCY' || rawName.includes('london city') || rawName.includes('city airport')) return 'LCY';
+      if (code === 'LTN' || rawName.includes('luton')) return 'LTN';
+      if (code === 'STN' || rawName.includes('stansted')) return 'STN';
+      if (code === 'LON_C' || rawName.includes('london central')) return 'LON_C';
+      if (code === 'LON_E' || rawName.includes('london east')) return 'LON_E';
+      if (code === 'LON_W' || rawName.includes('london west')) return 'LON_W';
+      if (code === 'LON_N' || rawName.includes('london north')) return 'LON_N';
+      if (code === 'LON_S' || rawName.includes('london south')) return 'LON_S';
+      return code;
+    }
+
     function selectRouteFromCard(code, city = 'Folkestone') {
       closeSubViews();
       const cityEl = document.getElementById('pickup_city');
       const destEl = document.getElementById('destination');
+      const norm = normalizeFareKey({ code });
       if (cityEl && Object.prototype.hasOwnProperty.call(CITY_OFFSETS, city)) cityEl.value = city;
-      if (destEl && faresMap[code]) destEl.value = code;
+      if (destEl && faresMap[norm]) destEl.value = norm;
       setDirection('from_folkestone');
       document.getElementById('booking-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -828,27 +845,55 @@
 
     function calculateBreakdown(code, fare, direction) {
       if (!fare) return null;
-      const upperCode = String(code || fare.code || '').trim().toUpperCase();
+      const upperCode = normalizeFareKey({ code, name: fare.name });
       const city = getActiveCity();
       const cityOffset = getCityOffset(city);
-      const airport = isAirportFare(code, fare);
-      const isTo = direction === 'to_folkestone';
+      const airport = isAirportFare(upperCode, fare);
+      const isPickupFromAirport = direction === 'to_folkestone';
 
       const base = Number((Number(fare.estate_fare || 0) + cityOffset).toFixed(2));
-      const dropoff = (isTo && airport) ? 0 : Number(fare.dropoff_fee || 0);
-      const meetAndGreet = (isTo && airport) ? MEET_AND_GREET_FEE : 0;
-
       const dateVal = document.getElementById('pickup_date')?.value || '';
       const timeVal = document.getElementById('pickup_time')?.value || '';
 
-      let rawTunnel = Math.max(Number(fare.dartford_fee || 0), LONDON_ZONES_WITH_DARTFORD.has(upperCode) ? DARTFORD_FEE_GBP : 0);
-      if (isTo && airport && !upperCode.includes('LCY')) rawTunnel = 0;
+      let dropoff = 0;
+      let meetAndGreet = 0;
+      let tunnel = 0;
+      let congestion = 0;
 
-      const tunnel = (rawTunnel > 0 && isTunnelActive(dateVal, timeVal, code, direction)) ? rawTunnel : 0;
-      const congestion = (LONDON_CONGESTION_ZONES.has(upperCode) && isCongestionActive(dateVal, timeVal, code, direction)) ? CONGESTION_CHARGE_GBP : 0;
+      if (isPickupFromAirport && airport) {
+        // Pickup din aeroport -> doar baza + Meet & Greet (£14)
+        meetAndGreet = MEET_AND_GREET_FEE;
+        if (upperCode === 'LCY') {
+          const rawTunnel = Math.max(Number(fare.dartford_fee || 0), DARTFORD_FEE_GBP);
+          tunnel = isTunnelActive(dateVal, timeVal, upperCode, direction) ? rawTunnel : 0;
+        }
+      } else {
+        // Plecare din oras -> pretul complet cu drop-off fee (+ tunel/congestie unde e cazul)
+        dropoff = Number(fare.dropoff_fee || 0);
+        let rawTunnel = Math.max(
+          Number(fare.dartford_fee || 0),
+          LONDON_ZONES_WITH_DARTFORD.has(upperCode) ? DARTFORD_FEE_GBP : 0
+        );
+        tunnel = (rawTunnel > 0 && isTunnelActive(dateVal, timeVal, upperCode, direction)) ? rawTunnel : 0;
+        congestion = (LONDON_CONGESTION_ZONES.has(upperCode) && isCongestionActive(dateVal, timeVal, upperCode, direction))
+          ? CONGESTION_CHARGE_GBP
+          : 0;
+      }
+
       const total = Number((base + dropoff + tunnel + congestion + meetAndGreet).toFixed(2));
 
-      return { base, city, cityOffset, dropoff, tunnel, congestion, meetAndGreet, total, airport, tunnelLabel: getTunnelLabel(code, fare) };
+      return {
+        base,
+        city,
+        cityOffset,
+        dropoff,
+        tunnel,
+        congestion,
+        meetAndGreet,
+        total,
+        airport,
+        tunnelLabel: getTunnelLabel(upperCode, fare)
+      };
     }
 
     function getCancellationWindowInfo(booking) {
@@ -1047,21 +1092,10 @@
       }
       if (!el || !orderedFares.length) return;
 
-      const uniqueFares = [];
-      const seen = new Set();
-      for (const fare of orderedFares) {
-        const key = String(fare?.code || fare?.name || '').trim().toUpperCase();
-        if (!key || seen.has(key)) continue;
-        seen.add(key);
-        uniqueFares.push(fare);
-      }
-
-      const cities = filterVal === 'ALL'
-        ? Object.keys(CITY_OFFSETS)
-        : [filterVal];
+      const cities = filterVal === 'ALL' ? Object.keys(CITY_OFFSETS) : [filterVal];
 
       el.innerHTML = cities.map(city => {
-        const rows = uniqueFares.map(fare => {
+        const rows = orderedFares.map(fare => {
           const code = String(fare.code).toUpperCase();
           const offset = getCityOffset(city);
           const baseWithCity = Number((Number(fare.estate_fare || 0) + offset).toFixed(2));
@@ -1211,23 +1245,37 @@
 
     function populateFlatDestinations(rawList) {
       faresMap = {};
-      const byCode = new Map();
-      for (const f of rawList) {
+      const byKey = new Map();
+
+      for (const f of (Array.isArray(rawList) ? rawList : [])) {
         const code = String(f?.code || '').trim().toUpperCase();
         const cat = String(f?.category || '').trim().toLowerCase();
         const name = String(f?.name || '').trim().toLowerCase();
         if (!code || code === 'ASH_INT' || HOSPITAL_CODES.has(code)) continue;
         if (cat === 'hospital' || cat === 'local' || name.includes('hospital')) continue;
         if (code.startsWith('LOCAL_') || code.startsWith('SHORT_') || code.startsWith('TOWN_')) continue;
-        byCode.set(code, f);
+
+        const key = normalizeFareKey(f);
+        if (!key) continue;
+
+        const isVariant = /_(DROP|PICKUP|MG|M&G|RET|RETURN)$/.test(code);
+        if (!byKey.has(key) || !isVariant) {
+          byKey.set(key, { ...f, code: key });
+        }
       }
+
       for (const f of FALLBACK_FARES) {
-        if (!byCode.has(f.code)) byCode.set(f.code, f);
+        if (!byKey.has(f.code)) byKey.set(f.code, f);
       }
-      orderedFares = Array.from(byCode.values()).sort((a, b) => getSortRank(a) - getSortRank(b) || String(a.name).localeCompare(String(b.name)));
+
+      orderedFares = Array.from(byKey.values()).sort(
+        (a, b) => getSortRank(a) - getSortRank(b) || String(a.name).localeCompare(String(b.name))
+      );
+
       const select = document.getElementById('destination');
-      const currentVal = select.value;
+      const prevKey = normalizeFareKey({ code: select.value });
       const city = getActiveCity();
+
       select.innerHTML = '<option value="">Select destination...</option>';
       for (const fare of orderedFares) {
         faresMap[fare.code] = fare;
@@ -1236,12 +1284,11 @@
         opt.textContent = `${city} → ${fare.name} · ${formatGBP(calculateBreakdown(fare.code, fare, bookingDirection).total)}`;
         select.appendChild(opt);
       }
-      if (currentVal && faresMap[currentVal]) select.value = currentVal;
 
-      const urlDest = new URLSearchParams(window.location.search).get('dest');
-      if (urlDest && faresMap[urlDest.toUpperCase()]) {
-        select.value = urlDest.toUpperCase();
-      }
+      if (prevKey && faresMap[prevKey]) select.value = prevKey;
+
+      const urlDest = normalizeFareKey({ code: new URLSearchParams(window.location.search).get('dest') });
+      if (urlDest && faresMap[urlDest]) select.value = urlDest;
 
       setDirection(bookingDirection);
       renderFaresList();
