@@ -653,6 +653,12 @@
       return Number.isInteger(n) ? `£${n}` : `£${n.toFixed(2)}`;
     }
 
+    function formatRouteLabel(fare, city, direction, total) {
+      const isToCity = direction === 'to_folkestone';
+      const route = isToCity ? `${fare.name} → ${city}` : `${city} → ${fare.name}`;
+      return total !== undefined ? `${route} · ${formatGBP(total)}` : route;
+    }
+
     function normalizeFareKey(fare) {
       const code = String(fare?.code || '').trim().toUpperCase();
       const rawName = String(fare?.name || '').toLowerCase();
@@ -861,14 +867,12 @@
       let congestion = 0;
 
       if (isPickupFromAirport && airport) {
-        // Pickup din aeroport -> doar baza + Meet & Greet (£14)
         meetAndGreet = MEET_AND_GREET_FEE;
         if (upperCode === 'LCY') {
           const rawTunnel = Math.max(Number(fare.dartford_fee || 0), DARTFORD_FEE_GBP);
           tunnel = isTunnelActive(dateVal, timeVal, upperCode, direction) ? rawTunnel : 0;
         }
       } else {
-        // Plecare din oras -> pretul complet cu drop-off fee (+ tunel/congestie unde e cazul)
         dropoff = Number(fare.dropoff_fee || 0);
         let rawTunnel = Math.max(
           Number(fare.dartford_fee || 0),
@@ -1217,7 +1221,7 @@
         if (!opt.value || !faresMap[opt.value]) continue;
         const fare = faresMap[opt.value];
         const calc = calculateBreakdown(fare.code, fare, bookingDirection);
-        opt.textContent = `${city} → ${fare.name} · ${formatGBP(calc.total)}`;
+        opt.textContent = formatRouteLabel(fare, city, bookingDirection, calc.total);
       }
     }
 
@@ -1233,7 +1237,7 @@
       }
       const calc = calculateBreakdown(code, fare, bookingDirection);
       document.getElementById('total-price').textContent = formatGBP(calc.total);
-      document.getElementById('price-breakdown').textContent = `${calc.city} → ${fare.name}`;
+      document.getElementById('price-breakdown').textContent = formatRouteLabel(fare, calc.city, bookingDirection);
       const rows = [`<div class="flex justify-between"><span>Fixed fare (${calc.city})</span><span class="font-bold">${formatGBP(calc.base)}</span></div>`];
       if (calc.dropoff > 0) rows.push(`<div class="flex justify-between"><span>Airport drop-off fee</span><span class="font-bold">${formatGBP(calc.dropoff)}</span></div>`);
       if (calc.tunnel > 0) rows.push(`<div class="flex justify-between"><span>${calc.tunnelLabel} (est. UK)</span><span class="font-bold">${formatGBP(calc.tunnel)}</span></div>`);
@@ -1281,7 +1285,12 @@
         faresMap[fare.code] = fare;
         const opt = document.createElement('option');
         opt.value = fare.code;
-        opt.textContent = `${city} → ${fare.name} · ${formatGBP(calculateBreakdown(fare.code, fare, bookingDirection).total)}`;
+        opt.textContent = formatRouteLabel(
+          fare,
+          city,
+          bookingDirection,
+          calculateBreakdown(fare.code, fare, bookingDirection).total
+        );
         select.appendChild(opt);
       }
 
