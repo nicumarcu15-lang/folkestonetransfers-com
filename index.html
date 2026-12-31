@@ -1560,9 +1560,18 @@
       document.getElementById('pickup_date')?.addEventListener('change', updatePriceBox);
       document.getElementById('pickup_time')?.addEventListener('change', updatePriceBox);
       document.getElementById('booking-form')?.addEventListener('submit', handleBookingSubmit);
-      const urlRef = new URLSearchParams(window.location.search).get('ref');
-      if (urlRef) openTrackView(urlRef);
-      else if (trackedRef) openTrackView(trackedRef);
+
+      const params = new URLSearchParams(window.location.search);
+      const urlRef = params.get('ref');
+      const paymentState = params.get('payment');
+      if (urlRef) {
+        openTrackView(urlRef);
+        if (paymentState === 'success') {
+          setTimeout(() => checkTrackedBooking(true), 2500);
+        }
+      } else if (trackedRef) {
+        openTrackView(trackedRef);
+      }
     });
   </script>
 </body>
