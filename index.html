@@ -108,12 +108,12 @@
       <a href="london-city.html" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-navy-900 hover:bg-slate-100 transition">✈️ London City (LCY)</a>
 
       <div class="pt-2 border-t border-slate-100 mt-2">
-        <a href="https://nicumarcu15-lang.github.io/ft-apps/privacy.html" target="_blank" rel="noopener" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+        <a href="privacy.html" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
           <span>🔒</span>
           <span>Privacy Policy</span>
         </a>
 
-        <a href="https://nicumarcu15-lang.github.io/ft-apps/terms.html" target="_blank" rel="noopener" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+        <a href="terms.html" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
           <span>📄</span>
           <span>Terms &amp; Conditions</span>
         </a>
@@ -565,6 +565,8 @@
   <script>
     const API_BASE = 'https://ft-api.nicumarcu15.workers.dev';
     const SOURCE_SITE = 'kentairportjourneys.co.uk';
+    const BRAND_NAME = 'Kent Airport Journeys';
+    const REF_PREFIX = 'KAJ';
     const WHATSAPP_NUMBER = '447386966115';
     const MEET_AND_GREET_FEE = 14;
     const DARTFORD_FEE_GBP = 7;
@@ -674,6 +676,12 @@
       return Number.isInteger(n) ? `£${n}` : `£${n.toFixed(2)}`;
     }
 
+    function formatDisplayRef(rawRef) {
+      const clean = String(rawRef || '').trim().toUpperCase();
+      if (!clean) return '';
+      return clean.startsWith('FT-') ? `${REF_PREFIX}-${clean.slice(3)}` : clean;
+    }
+
     function formatRouteLabel(fare, city, direction, total) {
       const isToCity = direction === 'to_folkestone';
       const route = isToCity ? `${fare.name} → ${city}` : `${city} → ${fare.name}`;
@@ -721,7 +729,6 @@
     function renderMarketingSections() {
       const airports = orderedFares.filter(f => isAirportFare(f.code, f));
 
-      // 1. Folkestone Airport Cards
       const cardsEl = document.getElementById('airport-cards-grid');
       if (cardsEl) {
         cardsEl.innerHTML = airports.map(fare => {
@@ -745,7 +752,6 @@
         }).join('');
       }
 
-      // 2. Prices by Town
       const townsEl = document.getElementById('town-prices-grid');
       if (townsEl) {
         townsEl.innerHTML = Object.entries(CITY_OFFSETS).map(([city, offset]) => `
@@ -770,7 +776,6 @@
         `).join('');
       }
 
-      // 3. Airport Drop-off Fees Table
       const tbody = document.getElementById('dropoff-fees-tbody');
       if (tbody) {
         tbody.innerHTML = airports.map(fare => {
@@ -955,17 +960,18 @@
 
     async function handleClientCancelBooking() {
       const booking = currentTrackedBooking;
-      if (!booking?.ref) return;
+      const rawRef = String(booking?.ref || '').trim().toUpperCase();
+      if (!rawRef) return;
       if (!getCancellationWindowInfo(booking).canSelfCancel) {
         alert('Free self-cancellation closes 6 hours before pickup.');
         return;
       }
-      if (!confirm(`Cancel ${booking.ref}?`)) return;
+      if (!confirm(`Cancel ${formatDisplayRef(rawRef)}?`)) return;
       try {
-        const res = await fetch(`${API_BASE}/api/bookings/${encodeURIComponent(booking.ref)}/cancel`, {
+        const res = await fetch(`${API_BASE}/api/bookings/${encodeURIComponent(rawRef)}/cancel`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ reason: 'client_cancelled_over_6h' })
+          body: JSON.stringify({ reason: 'client_cancelled_over_6h', source_site: SOURCE_SITE })
         });
         const data = await res.json();
         if (!res.ok || !data?.ok) throw new Error(data?.error || 'Could not cancel booking.');
@@ -1008,7 +1014,7 @@
       if (!list.length) { el.innerHTML = '<div class="py-6 text-center text-slate-400">No completed trips yet.</div>'; return; }
       el.innerHTML = list.map(item => `
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-          <div><span class="font-black text-navy-900">${item.ref}</span> <span class="text-[10px] font-bold ml-1">${item.status}</span></div>
+          <div><span class="font-black text-navy-900">${formatDisplayRef(item.ref)}</span> <span class="text-[10px] font-bold ml-1">${item.status}</span></div>
           <span class="font-black text-navy-900">${formatGBP(item.total_price)}</span>
         </div>
       `).join('');
@@ -1176,12 +1182,12 @@
       const container = document.getElementById('my-bookings-list');
       const menuList = document.getElementById('menu-bookings-list');
       const refs = getSavedRefs();
-      if (menuList) menuList.innerHTML = refs.length ? refs.map(i => `<button type="button" onclick="closeSideMenu(); openTrackView('${i.ref}')" class="w-full text-left px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-navy-900">📍 ${i.ref}</button>`).join('') : '<div class="text-xs text-slate-400">No bookings yet.</div>';
+      if (menuList) menuList.innerHTML = refs.length ? refs.map(i => `<button type="button" onclick="closeSideMenu(); openTrackView('${i.ref}')" class="w-full text-left px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-navy-900">📍 ${formatDisplayRef(i.ref)}</button>`).join('') : '<div class="text-xs text-slate-400">No bookings yet.</div>';
       if (!bar || !container) return;
       const hidden = document.getElementById('booking-form')?.classList.contains('hidden');
       if (!refs.length || hidden) { bar.classList.add('hidden'); return; }
       bar.classList.remove('hidden');
-      container.innerHTML = refs.map(i => `<button type="button" onclick="openTrackView('${i.ref}')" class="px-3 py-1.5 rounded-xl bg-navy-900/5 border border-slate-200 text-xs font-extrabold text-navy-900">📍 ${i.ref}</button>`).join('');
+      container.innerHTML = refs.map(i => `<button type="button" onclick="openTrackView('${i.ref}')" class="px-3 py-1.5 rounded-xl bg-navy-900/5 border border-slate-200 text-xs font-extrabold text-navy-900">📍 ${formatDisplayRef(i.ref)}</button>`).join('');
     }
 
     function dismissStatusBanner() { clearTimeout(bannerTimer); document.getElementById('global-status-banner')?.classList.add('hidden'); }
@@ -1189,7 +1195,7 @@
       const b = document.getElementById('global-status-banner');
       const t = document.getElementById('global-status-text');
       if (!b || !t) return;
-      t.textContent = `🔔 ${ref}: ${status} — ${STATUS_MESSAGES[status] || ''}`;
+      t.textContent = `🔔 ${formatDisplayRef(ref)}: ${status} — ${STATUS_MESSAGES[status] || ''}`;
       b.classList.remove('hidden');
       clearTimeout(bannerTimer);
       bannerTimer = setTimeout(() => b.classList.add('hidden'), 8000);
@@ -1422,6 +1428,9 @@
       const workerCode = fare.api_code || WORKER_DEST_CODES[destCode] || destCode;
       const payload = {
         source_site: SOURCE_SITE,
+        brand: BRAND_NAME,
+        ref_prefix: REF_PREFIX,
+        disable_client_app: true,
         customer_name: document.getElementById('customer_name').value.trim(),
         customer_phone: document.getElementById('customer_phone').value.trim(),
         customer_email: document.getElementById('customer_email').value.trim(),
@@ -1449,7 +1458,7 @@
         lastKnownStatus = data.status || 'Pending';
         saveBookingRef(data.ref, fare.name);
         const waLink = document.getElementById('track-wa-link');
-        waLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Booking ${data.ref} (${rawCity}): ${payload.customer_name}, Total ${formatGBP(data.total_price)}`)}`;
+        waLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Booking ${formatDisplayRef(data.ref)} (${rawCity}): ${payload.customer_name}, Total ${formatGBP(data.total_price)}`)}`;
         waLink.classList.remove('hidden');
         openTrackView(data.ref);
       } catch (err) {
@@ -1488,6 +1497,9 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             source_site: SOURCE_SITE,
+            brand: BRAND_NAME,
+            ref_prefix: REF_PREFIX,
+            disable_client_app: true,
             ref: booking.ref,
             booking_ref: booking.ref,
             customer_email: booking.customer_email || null,
@@ -1506,7 +1518,7 @@
       ['booking-form','fares-card','history-card'].forEach(id => document.getElementById(id).classList.add('hidden'));
       document.getElementById('track-card').classList.remove('hidden');
       renderMyBookingsBar();
-      if (target) { document.getElementById('track-ref-input').value = target; trackedRef = target; localStorage.setItem('kaj_last_ref', target); checkTrackedBooking(true); }
+      if (target) { document.getElementById('track-ref-input').value = formatDisplayRef(target); trackedRef = target; localStorage.setItem('kaj_last_ref', target); checkTrackedBooking(true); }
       clearInterval(trackTimer);
       trackTimer = setInterval(() => { if (trackedRef) checkTrackedBooking(false); }, 15000);
     }
@@ -1514,20 +1526,25 @@
     function resetForm() { closeSubViews(); document.getElementById('booking-form').reset(); document.getElementById('pickup_city').value = 'Folkestone'; setDirection('from_folkestone'); setMinPickupDateTime(); clearError(); }
 
     async function checkTrackedBooking(manual = false) {
-      const ref = String(document.getElementById('track-ref-input')?.value || trackedRef || '').trim().toUpperCase();
-      if (!ref) return;
-      trackedRef = ref; localStorage.setItem('kaj_last_ref', ref);
+      const rawInput = String(document.getElementById('track-ref-input')?.value || trackedRef || '').trim().toUpperCase();
+      if (!rawInput) return;
+      const altFtRef = rawInput.startsWith(`${REF_PREFIX}-`) ? `FT-${rawInput.slice(REF_PREFIX.length + 1)}` : rawInput;
+      trackedRef = rawInput;
+      localStorage.setItem('kaj_last_ref', rawInput);
       try {
         const res = await fetch(`${API_BASE}/api/bookings`, { cache: 'no-store' });
         const data = await res.json();
-        const booking = (data?.bookings || []).find(b => String(b.ref || b.booking_ref || '').toUpperCase() === ref);
+        const booking = (data?.bookings || []).find(b => {
+          const r = String(b.ref || b.booking_ref || '').toUpperCase();
+          return r === rawInput || r === altFtRef;
+        });
         if (!booking) return;
         currentTrackedBooking = booking;
         saveClientHistoryItem(booking);
         const st = String(booking.status || 'Pending');
         if (lastKnownStatus && lastKnownStatus !== st) { showGlobalStatusBanner(booking.ref, st); playStatusSound(); }
         lastKnownStatus = st;
-        document.getElementById('track-res-ref').textContent = booking.ref;
+        document.getElementById('track-res-ref').textContent = formatDisplayRef(booking.ref);
         const statusEl = document.getElementById('track-res-status');
         statusEl.textContent = st; statusEl.className = STATUS_BADGE_CLASSES[st] || STATUS_BADGE_CLASSES.Pending;
         document.getElementById('track-res-msg').textContent = STATUS_MESSAGES[st] || '';
@@ -1567,7 +1584,10 @@
       if (urlRef) {
         openTrackView(urlRef);
         if (paymentState === 'success') {
-          setTimeout(() => checkTrackedBooking(true), 2500);
+          setTimeout(() => {
+            checkTrackedBooking(true);
+            window.history.replaceState({}, '', `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(urlRef)}`);
+          }, 2500);
         }
       } else if (trackedRef) {
         openTrackView(trackedRef);
