@@ -670,11 +670,11 @@
     function normalizeFareKey(fare) {
       const code = String(fare?.code || '').trim().toUpperCase();
       const rawName = String(fare?.name || '').toLowerCase();
-      if (code === 'LGW' || rawName.includes('gatwick')) return 'LGW';
-      if (code === 'LHR' || rawName.includes('heathrow')) return 'LHR';
-      if (code === 'LCY' || rawName.includes('london city') || rawName.includes('city airport')) return 'LCY';
-      if (code === 'LTN' || rawName.includes('luton')) return 'LTN';
-      if (code === 'STN' || rawName.includes('stansted')) return 'STN';
+      if (code === 'LGW' || code === 'GATWICK' || rawName.includes('gatwick')) return 'LGW';
+      if (code === 'LHR' || code === 'HEATHROW' || rawName.includes('heathrow')) return 'LHR';
+      if (code === 'LCY' || code === 'LONDON_CITY' || rawName.includes('london city') || rawName.includes('city airport')) return 'LCY';
+      if (code === 'LTN' || code === 'LUTON' || rawName.includes('luton')) return 'LTN';
+      if (code === 'STN' || code === 'STANSTED' || rawName.includes('stansted')) return 'STN';
       if (code === 'LON_C' || rawName.includes('london central')) return 'LON_C';
       if (code === 'LON_E' || rawName.includes('london east')) return 'LON_E';
       if (code === 'LON_W' || rawName.includes('london west')) return 'LON_W';
@@ -1284,7 +1284,7 @@
 
         const isVariant = /_(DROP|PICKUP|MG|M&G|RET|RETURN)$/.test(rawCode);
         if (!byKey.has(key) || !isVariant) {
-          byKey.set(key, { ...f, code: key, api_code: rawCode });
+          byKey.set(key, { ...f, code: key, api_code: key });
         }
       }
 
@@ -1404,7 +1404,6 @@
       if (zoneFull) prefixes.push(`[LON_ZONE: ${zoneFull}]`);
       if (calc.cityOffset > 0) prefixes.push(`[CITY: ${rawCity}]`);
 
-      const apiDestCode = fare.api_code || destCode;
       const payload = {
         source_site: SOURCE_SITE,
         customer_name: document.getElementById('customer_name').value.trim(),
@@ -1417,7 +1416,7 @@
         pickup_address: prefixes.length ? `${prefixes.join(' ')} ${rawAddress}` : rawAddress,
         pickup_city: rawCity,
         pickup_postcode: rawPostcode,
-        destination_code: apiDestCode,
+        destination_code: destCode,
         destination_name: fare.name,
         terminal: (isToFolkestone && calc.airport) ? `PICKUP (${terminalVal})` : terminalVal,
         pickup_datetime: pickupDateObj.toISOString(),
@@ -1429,11 +1428,7 @@
       const btn = document.getElementById('submit-btn');
       btn.disabled = true; btn.textContent = 'Submitting...';
       try {
-        let { res, data } = await submitBookingPayload(payload);
-        if ((!res.ok || !data?.ok) && /destina[tț]ie invalid/i.test(String(data?.error || '')) && payload.destination_code !== destCode) {
-          payload.destination_code = destCode;
-          ({ res, data } = await submitBookingPayload(payload));
-        }
+        const { res, data } = await submitBookingPayload(payload);
         if (!res.ok || !data?.ok) throw new Error(data?.error || 'Could not submit booking.');
         lastKnownStatus = data.status || 'Pending';
         saveBookingRef(data.ref, fare.name);
