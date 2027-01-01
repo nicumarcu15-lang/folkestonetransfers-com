@@ -10,20 +10,20 @@
       theme: {
         extend: {
           colors: {
-            navy: { 950: '#09090B', 900: '#111114', 800: '#18181B' },
-            gold: { 400: '#D4B97E', 500: '#C8A96B', 600: '#A98A4E' }
+            navy: { 950: '#11161F', 900: '#18202C', 800: '#243042' },
+            gold: { 400: '#CFA95D', 500: '#B89346', 600: '#9A7732' }
           }
         }
       }
     }
   </script>
   <style>
-    color-scheme: dark;
+    color-scheme: light;
     .kaj-ticker {
       overflow: hidden;
-      background: #09090B;
-      color: #F4F4F5;
-      border-bottom: 1px solid rgba(200, 169, 107, 0.25);
+      background: #18202C;
+      color: #F6F4EF;
+      border-bottom: 1px solid rgba(207, 169, 93, 0.35);
       font-size: 12px;
     }
     .kaj-ticker-track {
@@ -40,8 +40,8 @@
     .kaj-ticker-track span::after {
       content: "•";
       margin-left: 2.5rem;
-      color: #C8A96B;
-      opacity: 0.8;
+      color: #CFA95D;
+      opacity: 0.85;
     }
     @keyframes kaj-marquee {
       from { transform: translateX(0); }
@@ -59,84 +59,84 @@
     }
   </style>
 </head>
-<body class="bg-navy-950 text-zinc-100 min-h-screen flex flex-col">
+<body class="bg-[#F6F4EF] text-zinc-900 min-h-screen flex flex-col">
 
   <!-- Side Menu Backdrop -->
-  <div id="menu-backdrop" onclick="closeSideMenu()" class="hidden fixed inset-0 bg-black/75 backdrop-blur-[1px] z-40"></div>
+  <div id="menu-backdrop" onclick="closeSideMenu()" class="hidden fixed inset-0 bg-navy-950/45 backdrop-blur-[1px] z-40"></div>
 
   <!-- Side Menu Drawer -->
-  <aside id="side-menu" class="fixed top-0 left-0 h-full w-72 max-w-[82vw] bg-navy-900 border-r border-zinc-800 shadow-2xl z-50 transform -translate-x-full transition-transform duration-200 flex flex-col">
-    <div class="bg-navy-950 text-white p-5 flex items-center justify-between border-b border-zinc-800">
+  <aside id="side-menu" class="fixed top-0 left-0 h-full w-72 max-w-[82vw] bg-white border-r border-[#E5DEC9] shadow-2xl z-50 transform -translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="bg-navy-900 text-white p-5 flex items-center justify-between border-b border-white/10">
       <div class="flex items-center gap-2.5">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-950 font-black text-sm">KAJ</div>
         <div>
           <div class="text-base font-extrabold leading-none">Kent Airport<span class="text-gold-400">Journeys</span></div>
-          <div class="text-[10px] uppercase tracking-widest text-zinc-400 mt-1">Booking Menu</div>
+          <div class="text-[10px] uppercase tracking-widest text-zinc-300 mt-1">Booking Menu</div>
         </div>
       </div>
-      <button type="button" onclick="closeSideMenu()" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-bold">✕</button>
+      <button type="button" onclick="closeSideMenu()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
     </div>
 
     <nav class="flex-1 overflow-y-auto p-3 space-y-1">
-      <button type="button" onclick="navTo('book')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-zinc-100 hover:bg-zinc-800/80 transition">
+      <button type="button" onclick="navTo('book')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-navy-900 hover:bg-[#F6F4EF] transition">
         <span>🚖</span>
         <span>Book a Transfer</span>
       </button>
 
-      <button type="button" onclick="navTo('track')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-zinc-100 hover:bg-zinc-800/80 transition">
+      <button type="button" onclick="navTo('track')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-navy-900 hover:bg-[#F6F4EF] transition">
         <span>📍</span>
         <span>Track Live Booking</span>
       </button>
 
-      <button type="button" onclick="navTo('history')" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-left text-sm font-bold text-zinc-100 hover:bg-zinc-800/80 transition">
+      <button type="button" onclick="navTo('history')" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-left text-sm font-bold text-navy-900 hover:bg-[#F6F4EF] transition">
         <span class="flex items-center gap-3">
           <span>📜</span>
           <span>History</span>
         </span>
-        <span id="menu-history-count" class="px-2 py-0.5 rounded-full bg-zinc-800 text-gold-400 text-[10px] font-extrabold border border-zinc-700">0</span>
+        <span id="menu-history-count" class="px-2 py-0.5 rounded-full bg-[#EFEAE0] text-navy-900 text-[10px] font-extrabold border border-[#E5DEC9]">0</span>
       </button>
 
-      <button type="button" onclick="navTo('fares')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-zinc-100 hover:bg-zinc-800/80 transition">
+      <button type="button" onclick="navTo('fares')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-navy-900 hover:bg-[#F6F4EF] transition">
         <span>💷</span>
         <span>Fixed Fares</span>
       </button>
 
-      <div class="pt-2 pb-1 px-3.5 text-[10px] font-extrabold uppercase tracking-wider text-zinc-500">Airports</div>
-      <a href="gatwick.html" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-zinc-200 hover:bg-zinc-800/80 transition">✈️ Gatwick Airport (LGW)</a>
-      <a href="heathrow.html" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-zinc-200 hover:bg-zinc-800/80 transition">✈️ Heathrow Airport (LHR)</a>
-      <a href="stansted.html" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-zinc-200 hover:bg-zinc-800/80 transition">✈️ Stansted Airport (STN)</a>
-      <a href="luton.html" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-zinc-200 hover:bg-zinc-800/80 transition">✈️ Luton Airport (LTN)</a>
-      <a href="london-city.html" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-zinc-200 hover:bg-zinc-800/80 transition">✈️ London City (LCY)</a>
+      <div class="pt-2 pb-1 px-3.5 text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">Airports</div>
+      <a href="gatwick.html" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-zinc-800 hover:bg-[#F6F4EF] transition">✈️ Gatwick Airport (LGW)</a>
+      <a href="heathrow.html" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-zinc-800 hover:bg-[#F6F4EF] transition">✈️ Heathrow Airport (LHR)</a>
+      <a href="stansted.html" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-zinc-800 hover:bg-[#F6F4EF] transition">✈️ Stansted Airport (STN)</a>
+      <a href="luton.html" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-zinc-800 hover:bg-[#F6F4EF] transition">✈️ Luton Airport (LTN)</a>
+      <a href="london-city.html" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-left text-xs font-bold text-zinc-800 hover:bg-[#F6F4EF] transition">✈️ London City (LCY)</a>
 
-      <div class="pt-2 border-t border-zinc-800 mt-2">
-        <a href="privacy.html" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-bold text-zinc-400 hover:bg-zinc-800/80 hover:text-zinc-100 transition">
+      <div class="pt-2 border-t border-[#E5DEC9] mt-2">
+        <a href="privacy.html" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-bold text-zinc-600 hover:bg-[#F6F4EF] transition">
           <span>🔒</span>
           <span>Privacy Policy</span>
         </a>
 
-        <a href="terms.html" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-bold text-zinc-400 hover:bg-zinc-800/80 hover:text-zinc-100 transition">
+        <a href="terms.html" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs font-bold text-zinc-600 hover:bg-[#F6F4EF] transition">
           <span>📄</span>
           <span>Terms &amp; Conditions</span>
         </a>
       </div>
 
-      <button type="button" id="menu-cancel-btn" onclick="openCancelFromMenu()" class="hidden w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-rose-300 hover:bg-rose-950/50 transition">
+      <button type="button" id="menu-cancel-btn" onclick="openCancelFromMenu()" class="hidden w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left text-sm font-bold text-rose-700 hover:bg-rose-50 transition">
         <span>✖️</span>
         <span>Cancel Current Booking</span>
       </button>
 
-      <div class="pt-3 mt-3 border-t border-zinc-800 px-3.5">
-        <div class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 mb-2">Recent Bookings</div>
+      <div class="pt-3 mt-3 border-t border-[#E5DEC9] px-3.5">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 mb-2">Recent Bookings</div>
         <div id="menu-bookings-list" class="space-y-1.5">
-          <div class="text-xs text-zinc-500">No bookings yet.</div>
+          <div class="text-xs text-zinc-400">No bookings yet.</div>
         </div>
       </div>
     </nav>
 
-    <div class="p-3 border-t border-zinc-800 space-y-2 bg-navy-950">
-      <button type="button" onclick="toggleSound()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-100">
+    <div class="p-3 border-t border-[#E5DEC9] space-y-2 bg-[#FAF8F4]">
+      <button type="button" onclick="toggleSound()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white border border-[#E5DEC9] text-xs font-bold text-navy-900">
         <span>Status Sound Alerts</span>
-        <span id="menu-sound-badge" class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px]">🔔 On</span>
+        <span id="menu-sound-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]">🔔 On</span>
       </button>
       <a href="https://wa.me/447386966115" target="_blank" rel="noopener" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
         <span>💬</span>
@@ -146,18 +146,18 @@
   </aside>
 
   <!-- Header -->
-  <header class="bg-navy-900/95 backdrop-blur border-b border-zinc-800 text-white px-4 py-3.5 shadow-md sticky top-0 z-20">
+  <header class="bg-navy-900 text-white px-4 py-3.5 shadow-sm border-b border-gold-500/25 sticky top-0 z-20">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
-        <button type="button" onclick="openSideMenu()" aria-label="Open menu" class="w-9 h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 flex items-center justify-center text-white text-lg font-bold transition">☰</button>
+        <button type="button" onclick="openSideMenu()" aria-label="Open menu" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-lg font-bold transition">☰</button>
         <div>
           <h1 class="text-base font-extrabold leading-none">Kent Airport<span class="text-gold-400">Journeys</span></h1>
-          <p class="text-[10px] uppercase tracking-widest text-zinc-400 mt-0.5">Folkestone · Dover · Ashford · Canterbury</p>
+          <p class="text-[10px] uppercase tracking-widest text-zinc-300 mt-0.5">Folkestone · Dover · Ashford · Canterbury</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
-        <button type="button" id="toggle-track-btn" onclick="openTrackView()" class="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-[10px] font-bold px-2.5 py-1.5 rounded-lg transition">📍 Track</button>
-        <span id="api-status" class="text-[10px] font-bold px-2 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Connecting...</span>
+        <button type="button" id="toggle-track-btn" onclick="openTrackView()" class="bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg transition">📍 Track</button>
+        <span id="api-status" class="text-[10px] font-bold px-2 py-1 rounded-full bg-amber-400/20 text-amber-200">Connecting...</span>
       </div>
     </div>
   </header>
@@ -183,10 +183,10 @@
   </div>
 
   <!-- Global Live Status Banner -->
-  <div id="global-status-banner" class="hidden bg-emerald-700 text-white px-4 py-2.5 text-xs font-bold shadow sticky top-[62px] z-20 border-b border-emerald-500/40">
+  <div id="global-status-banner" class="hidden bg-emerald-700 text-white px-4 py-2.5 text-xs font-bold shadow sticky top-[62px] z-20">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
       <span id="global-status-text">🔔 Status updated</span>
-      <button type="button" onclick="dismissStatusBanner()" class="px-2 py-0.5 rounded bg-black/25 hover:bg-black/40 text-white">✕</button>
+      <button type="button" onclick="dismissStatusBanner()" class="px-2 py-0.5 rounded bg-white/20 hover:bg-white/30 text-white">✕</button>
     </div>
   </div>
 
@@ -198,29 +198,30 @@
 
       <!-- Left Info Panel (Desktop) -->
       <aside class="hidden lg:block lg:col-span-5 space-y-4 sticky top-24">
-        <div class="bg-navy-900 rounded-3xl shadow-sm border border-zinc-800 p-5 space-y-4">
-          <div class="relative h-44 w-full rounded-2xl overflow-hidden bg-navy-950 border border-zinc-800">
+        <div class="bg-white rounded-3xl shadow-sm border border-[#E5DEC9] p-5 space-y-4">
+          <div class="relative h-44 w-full rounded-2xl overflow-hidden bg-gradient-to-br from-navy-900 to-navy-800 border border-[#E5DEC9]">
             <img
               src="folkestone-c5x-airport-clean.webp"
               alt="Standard private hire car for Kent airport transfers"
               class="w-full h-full object-cover"
               loading="lazy"
+              onerror="this.style.display='none'"
             >
-            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent flex items-end p-3.5">
-              <span class="text-[11px] font-bold text-zinc-100 tracking-wide">Standard car · Max 4 passengers · Max 4 suitcases</span>
+            <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/20 to-transparent flex items-end p-3.5">
+              <span class="text-[11px] font-bold text-white tracking-wide">Standard car · Max 4 passengers · Max 4 suitcases</span>
             </div>
           </div>
           <div>
-            <h2 class="text-xl font-extrabold text-white leading-tight">Fixed-Fare Airport Transfers Across Kent</h2>
-            <p class="text-xs text-zinc-400 mt-1">Direct private hire from Folkestone, Dover, Ashford &amp; Canterbury to all London airports and zones.</p>
+            <h2 class="text-xl font-extrabold text-navy-900 leading-tight">Fixed-Fare Airport Transfers Across Kent</h2>
+            <p class="text-xs text-zinc-600 mt-1">Direct private hire from Folkestone, Dover, Ashford &amp; Canterbury to all London airports and zones.</p>
           </div>
-          <ul class="space-y-2 text-xs text-zinc-200 font-medium">
+          <ul class="space-y-2 text-xs text-zinc-800 font-medium">
             <li class="flex items-center gap-2">✅ <span>Fixed prices shown upfront — no hidden surge</span></li>
             <li class="flex items-center gap-2">✅ <span>Standard car (max 4 passengers, max 4 suitcases)</span></li>
             <li class="flex items-center gap-2">✅ <span>Airport pickups include £14 Meet &amp; Greet</span></li>
             <li class="flex items-center gap-2">✅ <span>Free cancellation up to 6 hours before pickup</span></li>
           </ul>
-          <div class="pt-2 border-t border-zinc-800 flex items-center justify-between text-[11px] text-zinc-500">
+          <div class="pt-2 border-t border-[#EFEAE0] flex items-center justify-between text-[11px] text-zinc-500">
             <span>Vehicle shown is our transfer car; a similar standard car may be used if needed.</span>
           </div>
         </div>
@@ -230,45 +231,45 @@
       <div class="lg:col-span-7 max-w-md lg:max-w-none w-full mx-auto space-y-4">
 
         <!-- Quick Access: My Bookings -->
-        <section id="my-bookings-bar" class="hidden bg-navy-900 rounded-2xl shadow-sm border border-zinc-800 p-3.5 space-y-2">
+        <section id="my-bookings-bar" class="hidden bg-white rounded-2xl shadow-sm border border-[#E5DEC9] p-3.5 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-gold-400">Your Bookings</span>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-navy-900">Your Bookings</span>
             <span class="text-[10px] text-zinc-500">Tap to track live</span>
           </div>
           <div id="my-bookings-list" class="flex flex-wrap gap-1.5"></div>
         </section>
 
         <!-- History View -->
-        <section id="history-card" class="hidden bg-navy-900 rounded-3xl shadow-sm border border-zinc-800 p-5 space-y-4">
+        <section id="history-card" class="hidden bg-white rounded-3xl shadow-sm border border-[#E5DEC9] p-5 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="text-lg font-extrabold text-white">My History</h2>
-              <p class="text-xs text-zinc-400">Your completed &amp; cancelled trips stored on this device</p>
+              <h2 class="text-lg font-extrabold text-navy-900">My History</h2>
+              <p class="text-xs text-zinc-500">Your completed &amp; cancelled trips stored on this device</p>
             </div>
-            <button type="button" onclick="clearClientHistory()" class="px-2.5 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 border border-rose-800 text-rose-300 text-[10px] font-bold">
+            <button type="button" onclick="clearClientHistory()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[10px] font-bold">
               Clear
             </button>
           </div>
 
           <div id="history-list-view" class="space-y-2.5 text-xs">
-            <div class="py-6 text-center text-zinc-500">No completed trips yet.</div>
+            <div class="py-6 text-center text-zinc-400">No completed trips yet.</div>
           </div>
 
-          <button type="button" onclick="closeSubViews()" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-sm transition">
+          <button type="button" onclick="closeSubViews()" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-extrabold text-sm transition">
             ← Back to Booking Form
           </button>
         </section>
 
         <!-- Fixed Fares View -->
-        <section id="fares-card" class="hidden bg-navy-900 rounded-3xl shadow-sm border border-zinc-800 p-5 space-y-4">
+        <section id="fares-card" class="hidden bg-white rounded-3xl shadow-sm border border-[#E5DEC9] p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 class="text-lg font-extrabold text-white">Fixed Fares</h2>
-              <p id="fares-subtitle" class="text-xs text-zinc-400">
+              <h2 class="text-lg font-extrabold text-navy-900">Fixed Fares</h2>
+              <p id="fares-subtitle" class="text-xs text-zinc-500">
                 Standard car (max 4 passengers, max 4 suitcases). Airport pickups include £14 Meet &amp; Greet instead of drop-off.
               </p>
             </div>
-            <select id="fares-city-filter" onchange="renderFaresList()" class="px-3 py-2 rounded-xl border border-zinc-700 bg-navy-950 text-xs font-extrabold text-gold-400 outline-none focus:ring-2 focus:ring-gold-500">
+            <select id="fares-city-filter" onchange="renderFaresList()" class="px-3 py-2 rounded-xl border border-[#DDD4BC] bg-[#FAF8F4] text-xs font-extrabold text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
               <option value="ALL" selected>All Towns</option>
               <option value="Folkestone">Folkestone</option>
               <option value="Dover">Dover</option>
@@ -278,63 +279,63 @@
           </div>
 
           <div id="fares-list-view" class="space-y-4 text-xs">
-            <div class="py-4 text-center text-zinc-500">Loading fares...</div>
+            <div class="py-4 text-center text-zinc-400">Loading fares...</div>
           </div>
 
-          <button type="button" onclick="closeSubViews()" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-sm transition">
+          <button type="button" onclick="closeSubViews()" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-extrabold text-sm transition">
             ← Back to Booking Form
           </button>
         </section>
 
         <!-- Track Booking View -->
-        <section id="track-card" class="hidden bg-navy-900 rounded-3xl shadow-sm border border-zinc-800 p-5 space-y-4">
+        <section id="track-card" class="hidden bg-white rounded-3xl shadow-sm border border-[#E5DEC9] p-5 space-y-4">
           <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-lg font-extrabold text-white">Track Your Booking</h2>
-              <p class="text-xs text-zinc-400">Live updates every 15 seconds</p>
+              <h2 class="text-lg font-extrabold text-navy-900">Track Your Booking</h2>
+              <p class="text-xs text-zinc-500">Live updates every 15 seconds</p>
             </div>
-            <button type="button" id="client-sound-btn" onclick="toggleSound()" class="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold px-2.5 py-1.5 rounded-lg">🔔 On</button>
+            <button type="button" id="client-sound-btn" onclick="toggleSound()" class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-1.5 rounded-lg">🔔 On</button>
           </div>
 
           <div class="flex gap-2">
-            <input type="text" id="track-ref-input" placeholder="e.g. KAJ-10533" class="flex-1 px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-navy-950 text-white text-sm font-bold uppercase outline-none focus:ring-2 focus:ring-gold-500">
-            <button type="button" onclick="checkTrackedBooking(true)" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold">Check</button>
+            <input type="text" id="track-ref-input" placeholder="e.g. KAJ-10533" class="flex-1 px-3.5 py-2.5 rounded-xl border border-[#DDD4BC] bg-[#FAF8F4] text-navy-900 text-sm font-bold uppercase outline-none focus:ring-2 focus:ring-gold-500">
+            <button type="button" onclick="checkTrackedBooking(true)" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-extrabold">Check</button>
           </div>
 
-          <div id="track-error" class="hidden p-3 rounded-xl bg-rose-950/60 border border-rose-800 text-rose-200 text-xs font-semibold"></div>
-          <div id="track-alert" class="hidden p-3 rounded-xl bg-emerald-950/70 border border-emerald-700 text-emerald-200 text-xs font-bold text-center">
+          <div id="track-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+          <div id="track-alert" class="hidden p-3 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold text-center">
             🔔 Status updated!
           </div>
 
-          <div id="track-result" class="hidden bg-navy-950 rounded-2xl p-4 border border-zinc-800 space-y-2 text-xs">
+          <div id="track-result" class="hidden bg-[#FAF8F4] rounded-2xl p-4 border border-[#E5DEC9] space-y-2 text-xs">
             <div class="flex items-center justify-between gap-2">
-              <span id="track-res-ref" class="text-sm font-black text-white">REF-00000</span>
+              <span id="track-res-ref" class="text-sm font-black text-navy-900">REF-00000</span>
               <div class="flex items-center gap-1.5">
                 <span id="track-payment-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full border">Unpaid</span>
-                <span id="track-res-status" class="text-[11px] font-bold px-2.5 py-1 rounded-full border bg-amber-500/15 text-amber-300 border-amber-500/30">Pending</span>
+                <span id="track-res-status" class="text-[11px] font-bold px-2.5 py-1 rounded-full border bg-amber-100 text-amber-800 border-amber-200">Pending</span>
               </div>
             </div>
-            <div id="track-res-msg" class="text-[11px] font-semibold text-zinc-400 pt-1"></div>
-            <div id="track-res-details" class="space-y-1 pt-2 border-t border-zinc-800 text-zinc-200"></div>
-            <div class="pt-2 border-t border-zinc-800 text-[10px] text-zinc-500">
+            <div id="track-res-msg" class="text-[11px] font-semibold text-zinc-600 pt-1"></div>
+            <div id="track-res-details" class="space-y-1 pt-2 border-t border-[#E5DEC9] text-zinc-800"></div>
+            <div class="pt-2 border-t border-[#E5DEC9] text-[10px] text-zinc-500">
               Need to cancel? Open the menu (☰) to manage your booking.
             </div>
           </div>
 
           <!-- Stripe Payment Box -->
-          <div id="stripe-payment-box" class="hidden rounded-2xl border border-gold-500/50 bg-gold-500/10 p-4 space-y-2.5">
+          <div id="stripe-payment-box" class="hidden rounded-2xl border-2 border-gold-400/70 bg-[#FDF9F0] p-4 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-black uppercase tracking-wider text-gold-400">Card Payment Required</span>
-              <span id="stripe-pay-amount" class="text-sm font-black text-white">£0</span>
+              <span class="text-xs font-black uppercase tracking-wider text-navy-900">Card Payment Required</span>
+              <span id="stripe-pay-amount" class="text-sm font-black text-navy-900">£0</span>
             </div>
-            <p id="stripe-pay-note" class="text-[11px] text-zinc-200 leading-snug">
+            <p id="stripe-pay-note" class="text-[11px] text-zinc-700 leading-snug">
               Your booking has been accepted. Complete card payment via Stripe to confirm your driver.
             </p>
-            <p class="text-[10px] text-zinc-400 leading-snug">
-              Free cancellation up to <strong class="text-zinc-200">6 hours</strong> before pickup (100% refund). Cancellations within <strong class="text-zinc-200">6 hours</strong> of pickup are <strong class="text-zinc-200">non-refundable (0% refund)</strong>.
+            <p class="text-[10px] text-zinc-600 leading-snug">
+              Free cancellation up to <strong>6 hours</strong> before pickup (100% refund). Cancellations within <strong>6 hours</strong> of pickup are <strong>non-refundable (0% refund)</strong>.
             </p>
-            <div id="stripe-pay-error" class="hidden text-[11px] font-semibold text-rose-300"></div>
-            <button type="button" id="stripe-pay-btn" onclick="startStripeCheckout()" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-sm shadow transition">
+            <div id="stripe-pay-error" class="hidden text-[11px] font-semibold text-red-700"></div>
+            <button type="button" id="stripe-pay-btn" onclick="startStripeCheckout()" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-extrabold text-sm shadow transition">
               💳 Pay Now with Card (Stripe)
             </button>
           </div>
@@ -343,38 +344,38 @@
             💬 Send Summary on WhatsApp
           </a>
 
-          <button type="button" onclick="resetForm()" class="w-full py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-sm transition">
+          <button type="button" onclick="resetForm()" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm transition">
             + Book Another Transfer
           </button>
         </section>
 
         <!-- Booking Form -->
-        <form id="booking-form" class="bg-navy-900 rounded-3xl shadow-sm border border-zinc-800 p-5 space-y-4">
+        <form id="booking-form" class="bg-white rounded-3xl shadow-sm border border-[#E5DEC9] p-5 space-y-4">
           <div>
-            <h2 class="text-lg font-extrabold text-white">Book Your Transfer</h2>
-            <p id="form-subtitle" class="text-xs text-zinc-400">Pickup in Folkestone → Drop-off at airport or London</p>
+            <h2 class="text-lg font-extrabold text-navy-900">Book Your Transfer</h2>
+            <p id="form-subtitle" class="text-xs text-zinc-500">Pickup in Folkestone → Drop-off at airport or London</p>
           </div>
 
           <!-- Direction Switch Button -->
-          <div class="grid grid-cols-2 gap-2 bg-navy-950 p-1.5 rounded-2xl border border-zinc-800">
-            <button type="button" id="dir-from-folkestone" onclick="setDirection('from_folkestone')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold bg-gold-500 text-navy-950 shadow-sm transition">
+          <div class="grid grid-cols-2 gap-2 bg-[#F6F4EF] p-1.5 rounded-2xl border border-[#E5DEC9]">
+            <button type="button" id="dir-from-folkestone" onclick="setDirection('from_folkestone')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold bg-navy-900 text-gold-400 shadow-sm transition">
               To Airport / London
             </button>
-            <button type="button" id="dir-to-folkestone" onclick="setDirection('to_folkestone')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold text-zinc-400 hover:text-white transition">
+            <button type="button" id="dir-to-folkestone" onclick="setDirection('to_folkestone')" class="py-2.5 px-2 rounded-xl text-xs font-extrabold text-zinc-600 hover:text-navy-900 transition">
               From Airport / London
             </button>
           </div>
 
-          <div id="error-box" class="hidden p-3 rounded-xl bg-rose-950/60 border border-rose-800 text-rose-200 text-xs font-semibold"></div>
+          <div id="error-box" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
 
           <!-- Slot 1 (ALWAYS TOP: PICKUP) -->
-          <div id="slot-pickup" class="space-y-2.5 rounded-2xl bg-navy-950/80 border border-zinc-800 p-3.5">
-            <div class="text-[10px] font-black uppercase tracking-wider text-gold-400">Pickup</div>
+          <div id="slot-pickup" class="space-y-2.5 rounded-2xl bg-[#FAF8F4] border border-[#E5DEC9] p-3.5">
+            <div class="text-[10px] font-black uppercase tracking-wider text-gold-600">Pickup</div>
           </div>
 
           <!-- Slot 2 (ALWAYS BOTTOM: DROP-OFF) -->
-          <div id="slot-dropoff" class="space-y-2.5 rounded-2xl bg-navy-950/80 border border-zinc-800 p-3.5">
-            <div class="text-[10px] font-black uppercase tracking-wider text-gold-400">Drop-off</div>
+          <div id="slot-dropoff" class="space-y-2.5 rounded-2xl bg-[#FAF8F4] border border-[#E5DEC9] p-3.5">
+            <div class="text-[10px] font-black uppercase tracking-wider text-gold-600">Drop-off</div>
           </div>
 
           <!-- Source Templates (moved into slot-pickup / slot-dropoff by setDirection) -->
@@ -382,13 +383,13 @@
             <!-- Kent Town / Address Block -->
             <div id="panel-kent" class="space-y-2.5">
               <div>
-                <label id="address-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Street Address (Kent) *</label>
-                <input type="text" id="pickup_address" required placeholder="e.g. 24 Sandgate Road" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-navy-900 text-white placeholder-zinc-500 text-sm outline-none focus:ring-2 focus:ring-gold-500">
+                <label id="address-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-600 mb-1">Street Address (Kent) *</label>
+                <input type="text" id="pickup_address" required placeholder="e.g. 24 Sandgate Road" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4BC] bg-white text-zinc-900 text-sm outline-none focus:ring-2 focus:ring-gold-500">
               </div>
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label id="city-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Town *</label>
-                  <select id="pickup_city" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-navy-900 text-sm font-semibold text-white outline-none focus:ring-2 focus:ring-gold-500">
+                  <label id="city-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-600 mb-1">Town *</label>
+                  <select id="pickup_city" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4BC] bg-white text-sm font-semibold text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
                     <option value="Folkestone" selected>Folkestone</option>
                     <option value="Dover">Dover</option>
                     <option value="Ashford">Ashford</option>
@@ -396,8 +397,8 @@
                   </select>
                 </div>
                 <div>
-                  <label id="postcode-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Postcode *</label>
-                  <input type="text" id="pickup_postcode" required placeholder="CT20 1DP" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-navy-900 text-white placeholder-zinc-500 text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
+                  <label id="postcode-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-600 mb-1">Postcode *</label>
+                  <input type="text" id="pickup_postcode" required placeholder="CT20 1DP" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4BC] bg-white text-zinc-900 text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
                 </div>
               </div>
             </div>
@@ -405,66 +406,66 @@
             <!-- Airport / London Route Block -->
             <div id="panel-route" class="space-y-2.5">
               <div>
-                <label id="dest-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Airport or London Destination *</label>
-                <select id="destination" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-navy-900 text-sm font-semibold text-white outline-none focus:ring-2 focus:ring-gold-500">
+                <label id="dest-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-600 mb-1">Airport or London Destination *</label>
+                <select id="destination" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4BC] bg-white text-sm font-semibold text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
                   <option value="">Loading fares...</option>
                 </select>
               </div>
 
               <div id="terminal-wrap">
-                <label id="terminal-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Airport Terminal *</label>
-                <select id="terminal" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-navy-900 text-sm font-medium text-white outline-none focus:ring-2 focus:ring-gold-500">
+                <label id="terminal-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-600 mb-1">Airport Terminal *</label>
+                <select id="terminal" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4BC] bg-white text-sm font-medium text-navy-900 outline-none focus:ring-2 focus:ring-gold-500">
                   <option value="">Select Terminal *</option>
                 </select>
               </div>
 
               <!-- London Route Address Only (no Kent fields needed) -->
-              <div id="zone-address-wrap" class="hidden space-y-2 pt-2.5 mt-1 border-t border-zinc-800">
+              <div id="zone-address-wrap" class="hidden space-y-2 pt-2.5 mt-1 border-t border-[#E5DEC9]">
                 <div>
-                  <label id="zone-address-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">London Street Address *</label>
-                  <input type="text" id="zone_street_address" placeholder="e.g. 10 Downing Street" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-navy-900 text-white placeholder-zinc-500 text-sm outline-none focus:ring-2 focus:ring-gold-500">
+                  <label id="zone-address-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-600 mb-1">London Street Address *</label>
+                  <input type="text" id="zone_street_address" placeholder="e.g. 10 Downing Street" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4BC] bg-white text-zinc-900 text-sm outline-none focus:ring-2 focus:ring-gold-500">
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label id="zone-city-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Area / Borough *</label>
-                    <input type="text" id="zone_city" placeholder="e.g. Stratford" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-navy-900 text-white placeholder-zinc-500 text-sm outline-none focus:ring-2 focus:ring-gold-500">
+                    <label id="zone-city-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-600 mb-1">Area / Borough *</label>
+                    <input type="text" id="zone_city" placeholder="e.g. Stratford" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4BC] bg-white text-zinc-900 text-sm outline-none focus:ring-2 focus:ring-gold-500">
                   </div>
                   <div>
-                    <label id="zone-postcode-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">London Postcode *</label>
-                    <input type="text" id="zone_postcode" placeholder="e.g. E20 1EJ" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-navy-900 text-white placeholder-zinc-500 text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
+                    <label id="zone-postcode-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-600 mb-1">London Postcode *</label>
+                    <input type="text" id="zone_postcode" placeholder="e.g. E20 1EJ" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4BC] bg-white text-zinc-900 text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="bg-navy-950 border border-gold-500/35 text-white rounded-2xl p-4 space-y-2">
+          <div class="bg-navy-900 text-white rounded-2xl p-4 space-y-2 border border-gold-500/30">
             <div class="flex items-center justify-between">
               <div>
-                <div class="text-[10px] uppercase tracking-wider text-zinc-400">Fixed Total Fare</div>
+                <div class="text-[10px] uppercase tracking-wider text-zinc-300">Fixed Total Fare</div>
                 <div id="price-breakdown" class="text-[11px] text-gold-400 mt-0.5 leading-snug">Select a destination</div>
               </div>
               <div id="total-price" class="text-2xl font-black text-gold-400 whitespace-nowrap ml-3">£0</div>
             </div>
-            <div id="fees-list" class="hidden pt-2 border-t border-zinc-800 text-[11px] text-zinc-300 space-y-1"></div>
+            <div id="fees-list" class="hidden pt-2 border-t border-white/10 text-[11px] text-zinc-200 space-y-1"></div>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label id="date-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Pickup Date *</label>
-              <input type="date" id="pickup_date" required class="w-full px-3 py-2.5 rounded-xl border border-zinc-700 bg-navy-950 text-white text-sm font-medium outline-none focus:ring-2 focus:ring-gold-500">
+              <label id="date-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-600 mb-1">Pickup Date *</label>
+              <input type="date" id="pickup_date" required class="w-full px-3 py-2.5 rounded-xl border border-[#DDD4BC] bg-[#FAF8F4] text-zinc-900 text-sm font-medium outline-none focus:ring-2 focus:ring-gold-500">
             </div>
             <div>
-              <label id="time-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Pickup Time *</label>
-              <input type="time" id="pickup_time" required class="w-full px-3 py-2.5 rounded-xl border border-zinc-700 bg-navy-950 text-white text-sm font-medium outline-none focus:ring-2 focus:ring-gold-500">
+              <label id="time-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-600 mb-1">Pickup Time *</label>
+              <input type="time" id="pickup_time" required class="w-full px-3 py-2.5 rounded-xl border border-[#DDD4BC] bg-[#FAF8F4] text-zinc-900 text-sm font-medium outline-none focus:ring-2 focus:ring-gold-500">
             </div>
           </div>
           <p id="time-hint" class="text-[11px] text-zinc-500 -mt-2">Online bookings require at least 12 hours advance notice.</p>
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Passengers</label>
-              <select id="passengers" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-navy-950 text-white text-sm font-medium outline-none">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-600 mb-1">Passengers</label>
+              <select id="passengers" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4BC] bg-[#FAF8F4] text-zinc-900 text-sm font-medium outline-none">
                 <option value="1">1 Passenger</option>
                 <option value="2" selected>2 Passengers</option>
                 <option value="3">3 Passengers</option>
@@ -472,8 +473,8 @@
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Suitcases</label>
-              <select id="luggage" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-navy-950 text-white text-sm font-medium outline-none">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-600 mb-1">Suitcases</label>
+              <select id="luggage" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4BC] bg-[#FAF8F4] text-zinc-900 text-sm font-medium outline-none">
                 <option value="0">0 Suitcases</option>
                 <option value="1">1 Suitcase</option>
                 <option value="2" selected>2 Suitcases</option>
@@ -483,22 +484,22 @@
             </div>
           </div>
 
-          <div class="space-y-2.5 pt-2 border-t border-zinc-800">
-            <input type="text" id="customer_name" required placeholder="Full Name *" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-navy-950 text-white placeholder-zinc-500 text-sm outline-none focus:ring-2 focus:ring-gold-500">
+          <div class="space-y-2.5 pt-2 border-t border-[#EFEAE0]">
+            <input type="text" id="customer_name" required placeholder="Full Name *" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4BC] bg-[#FAF8F4] text-zinc-900 text-sm outline-none focus:ring-2 focus:ring-gold-500">
             <div class="grid grid-cols-2 gap-2.5">
-              <input type="tel" id="customer_phone" required placeholder="Mobile Phone *" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-navy-950 text-white placeholder-zinc-500 text-sm outline-none focus:ring-2 focus:ring-gold-500">
-              <input type="email" id="customer_email" required placeholder="Email *" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-navy-950 text-white placeholder-zinc-500 text-sm outline-none focus:ring-2 focus:ring-gold-500">
+              <input type="tel" id="customer_phone" required placeholder="Mobile Phone *" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4BC] bg-[#FAF8F4] text-zinc-900 text-sm outline-none focus:ring-2 focus:ring-gold-500">
+              <input type="email" id="customer_email" required placeholder="Email *" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4BC] bg-[#FAF8F4] text-zinc-900 text-sm outline-none focus:ring-2 focus:ring-gold-500">
             </div>
             <div>
-              <label id="flight-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Flight Number (Optional)</label>
-              <input type="text" id="flight_number" placeholder="Flight Number (Optional, e.g. BA2740)" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-navy-950 text-white placeholder-zinc-500 text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
+              <label id="flight-label" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-600 mb-1">Flight Number (Optional)</label>
+              <input type="text" id="flight_number" placeholder="Flight Number (Optional, e.g. BA2740)" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4BC] bg-[#FAF8F4] text-zinc-900 text-sm uppercase outline-none focus:ring-2 focus:ring-gold-500">
             </div>
           </div>
 
-          <button type="submit" id="submit-btn" class="w-full py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-sm shadow-lg transition-all active:scale-95">
+          <button type="submit" id="submit-btn" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-extrabold text-sm shadow-md transition-all active:scale-95">
             Confirm Booking
           </button>
-          <p id="payment-policy-note" class="text-[11px] text-gold-400 bg-gold-500/10 border border-gold-500/30 rounded-xl p-2.5 font-semibold text-center">
+          <p id="payment-policy-note" class="text-[11px] text-amber-900 bg-[#FDF9F0] border border-gold-400/60 rounded-xl p-2.5 font-semibold text-center">
             Card payment via Stripe is required after operator acceptance. Free cancellation up to 6 hours before pickup (100% refund). Within 6 hours of pickup: no refund (0%).
           </p>
         </form>
@@ -509,8 +510,8 @@
     <section class="space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <h2 class="text-xl font-extrabold text-white">Folkestone Airport Transfer Prices</h2>
-          <p class="text-xs text-zinc-400">Standard car (max 4 passengers, max 4 suitcases). Tap a card to book or open the airport page.</p>
+          <h2 class="text-xl font-extrabold text-navy-900">Folkestone Airport Transfer Prices</h2>
+          <p class="text-xs text-zinc-500">Standard car (max 4 passengers, max 4 suitcases). Tap a card to book or open the airport page.</p>
         </div>
       </div>
       <div id="airport-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
@@ -519,21 +520,21 @@
     <!-- Section: Prices by Town -->
     <section class="space-y-4">
       <div>
-        <h2 class="text-xl font-extrabold text-white">Fixed Prices by Town</h2>
-        <p class="text-xs text-zinc-400">Fixed fares for our standard car before optional crossing, congestion or Meet &amp; Greet fees.</p>
+        <h2 class="text-xl font-extrabold text-navy-900">Fixed Prices by Town</h2>
+        <p class="text-xs text-zinc-500">Fixed fares for our standard car before optional crossing, congestion or Meet &amp; Greet fees.</p>
       </div>
       <div id="town-prices-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
     </section>
 
     <!-- Section: Airport Drop-off & Pickup Fees Table -->
-    <section class="bg-navy-900 rounded-3xl shadow-sm border border-zinc-800 overflow-hidden">
-      <div class="p-5 border-b border-zinc-800">
-        <h2 class="text-lg font-extrabold text-white">Airport Drop-off &amp; Pickup Fees</h2>
-        <p class="text-xs text-zinc-400">Airport pickups include a £14 Meet &amp; Greet fee instead of the drop-off fee.</p>
+    <section class="bg-white rounded-3xl shadow-sm border border-[#E5DEC9] overflow-hidden">
+      <div class="p-5 border-b border-[#EFEAE0]">
+        <h2 class="text-lg font-extrabold text-navy-900">Airport Drop-off &amp; Pickup Fees</h2>
+        <p class="text-xs text-zinc-500">Airport pickups include a £14 Meet &amp; Greet fee instead of the drop-off fee.</p>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
-          <thead class="bg-navy-950 text-zinc-400 uppercase text-[10px] tracking-wider">
+          <thead class="bg-[#FAF8F4] text-zinc-600 uppercase text-[10px] tracking-wider">
             <tr>
               <th class="px-5 py-3 font-extrabold">Airport</th>
               <th class="px-5 py-3 font-extrabold">Drop-off Fee</th>
@@ -542,16 +543,16 @@
               <th class="px-5 py-3 font-extrabold text-right">Details</th>
             </tr>
           </thead>
-          <tbody id="dropoff-fees-tbody" class="divide-y divide-zinc-800/80"></tbody>
+          <tbody id="dropoff-fees-tbody" class="divide-y divide-[#EFEAE0]"></tbody>
         </table>
       </div>
     </section>
 
   </main>
 
-  <footer class="bg-navy-950 border-t border-zinc-800 text-zinc-400 text-xs py-6 px-4 mt-auto">
+  <footer class="bg-navy-900 text-zinc-300 text-xs py-6 px-4 mt-auto">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-      <div class="font-bold text-white">Kent Airport<span class="text-gold-400">Journeys</span> · <span class="font-normal text-zinc-500">kentairportjourneys.co.uk</span></div>
+      <div class="font-bold text-white">Kent Airport<span class="text-gold-400">Journeys</span> · <span class="font-normal text-zinc-400">kentairportjourneys.co.uk</span></div>
       <div class="flex flex-wrap items-center justify-center gap-4 text-[11px]">
         <a href="gatwick.html" class="hover:text-white">Gatwick</a>
         <a href="heathrow.html" class="hover:text-white">Heathrow</a>
@@ -567,29 +568,29 @@
   <div id="kaj-float-wrap" class="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2.5">
 
     <!-- FAQ Assistant Panel -->
-    <div id="kaj-chat-panel" class="hidden w-[320px] max-w-[calc(100vw-2rem)] bg-navy-900 rounded-3xl shadow-2xl border border-zinc-800 overflow-hidden">
-      <div class="bg-navy-950 text-white px-4 py-3 flex items-center justify-between border-b border-zinc-800">
+    <div id="kaj-chat-panel" class="hidden w-[320px] max-w-[calc(100vw-2rem)] bg-white rounded-3xl shadow-2xl border border-[#E5DEC9] overflow-hidden">
+      <div class="bg-navy-900 text-white px-4 py-3 flex items-center justify-between">
         <div>
           <div class="text-sm font-extrabold leading-none">Kent Airport <span class="text-gold-400">Assistant</span></div>
-          <div class="text-[10px] text-zinc-400 mt-0.5">Instant answers · £0 auto-help</div>
+          <div class="text-[10px] text-zinc-300 mt-0.5">Instant answers · £0 auto-help</div>
         </div>
-        <button type="button" onclick="toggleKajChat()" aria-label="Close assistant" class="w-7 h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold">✕</button>
+        <button type="button" onclick="toggleKajChat()" aria-label="Close assistant" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold">✕</button>
       </div>
 
-      <div id="kaj-chat-messages" class="p-3.5 space-y-2.5 max-h-72 overflow-y-auto bg-navy-950/70 text-xs">
-        <div class="bg-navy-900 border border-zinc-800 rounded-2xl rounded-tl-sm p-3 text-zinc-200 shadow-sm">
+      <div id="kaj-chat-messages" class="p-3.5 space-y-2.5 max-h-72 overflow-y-auto bg-[#FAF8F4] text-xs">
+        <div class="bg-white border border-[#E5DEC9] rounded-2xl rounded-tl-sm p-3 text-zinc-700 shadow-sm">
           Hi! Tap a topic below for an instant answer, or message us on WhatsApp.
         </div>
       </div>
 
-      <div class="p-3 bg-navy-900 border-t border-zinc-800 space-y-2">
+      <div class="p-3 bg-white border-t border-[#EFEAE0] space-y-2">
         <div class="flex flex-wrap gap-1.5">
-          <button type="button" onclick="kajAskFaq('prices')" class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-gold-400 text-[11px] font-bold transition">💷 Prices</button>
-          <button type="button" onclick="kajAskFaq('luggage')" class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-bold transition">🧳 Car &amp; Luggage</button>
-          <button type="button" onclick="kajAskFaq('meet')" class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-bold transition">✈️ Meet &amp; Greet</button>
-          <button type="button" onclick="kajAskFaq('notice')" class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-bold transition">⏱️ 12h Notice</button>
-          <button type="button" onclick="kajAskFaq('cancel')" class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-bold transition">✖️ Cancel / Refund</button>
-          <button type="button" onclick="kajAskFaq('track')" class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-bold transition">📍 Track Booking</button>
+          <button type="button" onclick="kajAskFaq('prices')" class="px-2.5 py-1.5 rounded-xl bg-[#F6F4EF] hover:bg-[#EFEAE0] text-navy-900 text-[11px] font-bold transition">💷 Prices</button>
+          <button type="button" onclick="kajAskFaq('luggage')" class="px-2.5 py-1.5 rounded-xl bg-[#F6F4EF] hover:bg-[#EFEAE0] text-navy-900 text-[11px] font-bold transition">🧳 Car &amp; Luggage</button>
+          <button type="button" onclick="kajAskFaq('meet')" class="px-2.5 py-1.5 rounded-xl bg-[#F6F4EF] hover:bg-[#EFEAE0] text-navy-900 text-[11px] font-bold transition">✈️ Meet &amp; Greet</button>
+          <button type="button" onclick="kajAskFaq('notice')" class="px-2.5 py-1.5 rounded-xl bg-[#F6F4EF] hover:bg-[#EFEAE0] text-navy-900 text-[11px] font-bold transition">⏱️ 12h Notice</button>
+          <button type="button" onclick="kajAskFaq('cancel')" class="px-2.5 py-1.5 rounded-xl bg-[#F6F4EF] hover:bg-[#EFEAE0] text-navy-900 text-[11px] font-bold transition">✖️ Cancel / Refund</button>
+          <button type="button" onclick="kajAskFaq('track')" class="px-2.5 py-1.5 rounded-xl bg-[#F6F4EF] hover:bg-[#EFEAE0] text-navy-900 text-[11px] font-bold transition">📍 Track Booking</button>
         </div>
         <a href="https://wa.me/447386966115?text=Hi%2C%20I%27d%20like%20to%20ask%20about%20an%20airport%20transfer." target="_blank" rel="noopener" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
           <span>💬</span><span>Chat on WhatsApp</span>
@@ -599,7 +600,7 @@
 
     <!-- Floating Buttons Row -->
     <div class="flex items-center gap-2">
-      <button type="button" onclick="toggleKajChat()" class="px-3.5 py-3 rounded-full bg-navy-900 hover:bg-navy-800 text-white shadow-xl border border-gold-500/45 text-xs font-extrabold flex items-center gap-1.5 transition active:scale-95">
+      <button type="button" onclick="toggleKajChat()" class="px-3.5 py-3 rounded-full bg-navy-900 hover:bg-navy-800 text-white shadow-xl border border-gold-400/50 text-xs font-extrabold flex items-center gap-1.5 transition active:scale-95">
         <span>💬</span><span>Quick Help</span>
       </button>
       <a href="https://wa.me/447386966115?text=Hi%2C%20I%27d%20like%20to%20ask%20about%20an%20airport%20transfer." target="_blank" rel="noopener" aria-label="Message on WhatsApp" class="w-12 h-12 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white shadow-xl flex items-center justify-center text-xl transition active:scale-95">
@@ -712,10 +713,10 @@
 
       box.insertAdjacentHTML('beforeend', `
         <div class="flex justify-end">
-          <div class="bg-gold-500 text-navy-950 rounded-2xl rounded-tr-sm px-3 py-2 max-w-[85%] font-bold">${item.q}</div>
+          <div class="bg-navy-900 text-gold-400 rounded-2xl rounded-tr-sm px-3 py-2 max-w-[85%] font-bold">${item.q}</div>
         </div>
         <div class="flex justify-start">
-          <div class="bg-navy-900 border border-zinc-800 rounded-2xl rounded-tl-sm p-3 text-zinc-200 max-w-[90%] shadow-sm">${item.a}</div>
+          <div class="bg-white border border-[#E5DEC9] rounded-2xl rounded-tl-sm p-3 text-zinc-700 max-w-[90%] shadow-sm">${item.a}</div>
         </div>
       `);
       box.scrollTop = box.scrollHeight;
@@ -749,12 +750,12 @@
     };
 
     const STATUS_BADGE_CLASSES = {
-      Pending: 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-amber-500/15 text-amber-300 border-amber-500/30',
-      Accepted: 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-sky-500/15 text-sky-300 border-sky-500/30',
-      'Driver Arrived': 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-purple-500/15 text-purple-300 border-purple-500/30',
-      'Passenger on Board': 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
-      Completed: 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-      Cancelled: 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-rose-500/15 text-rose-300 border-rose-500/30'
+      Pending: 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-amber-100 text-amber-800 border-amber-200',
+      Accepted: 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-sky-100 text-sky-800 border-sky-200',
+      'Driver Arrived': 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-purple-100 text-purple-800 border-purple-200',
+      'Passenger on Board': 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-indigo-100 text-indigo-800 border-indigo-200',
+      Completed: 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-emerald-100 text-emerald-800 border-emerald-200',
+      Cancelled: 'text-[11px] font-bold px-2.5 py-1 rounded-full border bg-rose-100 text-rose-800 border-rose-200'
     };
 
     function getActiveCity() {
@@ -831,16 +832,16 @@
           const base = Number(fare.estate_fare || 0);
           const page = AIRPORT_PAGES[code] || '#';
           return `
-            <div class="bg-navy-900 rounded-2xl border border-zinc-800 shadow-sm p-4 flex flex-col justify-between gap-3 hover:border-gold-500/40 transition">
+            <div class="bg-white rounded-2xl border border-[#E5DEC9] shadow-sm p-4 flex flex-col justify-between gap-3 hover:border-gold-500 transition">
               <div>
-                <div class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500">From Folkestone</div>
-                <div class="text-sm font-extrabold text-white mt-0.5">${fare.name}</div>
-                <div class="text-2xl font-black text-gold-400 mt-2">${formatGBP(base)}</div>
-                <div class="text-[10px] text-zinc-400 mt-0.5">Standard car · Max 4 pax</div>
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">From Folkestone</div>
+                <div class="text-sm font-extrabold text-navy-900 mt-0.5">${fare.name}</div>
+                <div class="text-2xl font-black text-navy-900 mt-2">${formatGBP(base)}</div>
+                <div class="text-[10px] text-zinc-500 mt-0.5">Standard car · Max 4 pax</div>
               </div>
-              <div class="flex flex-col gap-1.5 pt-2 border-t border-zinc-800">
-                <button type="button" onclick="selectRouteFromCard('${code}', 'Folkestone')" class="w-full py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold transition">Book Now</button>
-                ${page !== '#' ? `<a href="${page}" class="w-full py-1.5 text-center rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] font-bold transition">Airport Info →</a>` : ''}
+              <div class="flex flex-col gap-1.5 pt-2 border-t border-[#EFEAE0]">
+                <button type="button" onclick="selectRouteFromCard('${code}', 'Folkestone')" class="w-full py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-extrabold transition">Book Now</button>
+                ${page !== '#' ? `<a href="${page}" class="w-full py-1.5 text-center rounded-xl bg-[#F6F4EF] hover:bg-[#EFEAE0] text-navy-900 text-[11px] font-bold transition">Airport Info →</a>` : ''}
               </div>
             </div>
           `;
@@ -850,19 +851,19 @@
       const townsEl = document.getElementById('town-prices-grid');
       if (townsEl) {
         townsEl.innerHTML = Object.entries(CITY_OFFSETS).map(([city, offset]) => `
-          <div class="bg-navy-900 rounded-2xl border border-zinc-800 shadow-sm p-4 space-y-2.5">
-            <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
-              <h3 class="text-sm font-extrabold text-white">${city}</h3>
-              <span class="text-[10px] font-bold text-gold-400 uppercase">To Airports</span>
+          <div class="bg-white rounded-2xl border border-[#E5DEC9] shadow-sm p-4 space-y-2.5">
+            <div class="flex items-center justify-between border-b border-[#EFEAE0] pb-2">
+              <h3 class="text-sm font-extrabold text-navy-900">${city}</h3>
+              <span class="text-[10px] font-bold text-gold-600 uppercase">To Airports</span>
             </div>
-            <ul class="divide-y divide-zinc-800/80 text-xs">
+            <ul class="divide-y divide-[#EFEAE0] text-xs">
               ${airports.map(fare => {
                 const code = String(fare.code).toUpperCase();
                 const price = Number(fare.estate_fare || 0) + Number(offset || 0);
                 return `
                   <li class="py-1.5 flex items-center justify-between gap-2">
-                    <button type="button" onclick="selectRouteFromCard('${code}', '${city}')" class="text-left text-zinc-300 hover:text-gold-400 font-semibold transition">${fare.name.replace(' Airport', '')}</button>
-                    <span class="font-black text-white">${formatGBP(price)}</span>
+                    <button type="button" onclick="selectRouteFromCard('${code}', '${city}')" class="text-left text-zinc-700 hover:text-navy-900 font-semibold transition">${fare.name.replace(' Airport', '')}</button>
+                    <span class="font-black text-navy-900">${formatGBP(price)}</span>
                   </li>
                 `;
               }).join('')}
@@ -880,13 +881,13 @@
           const tunnelName = tunnelFee > 0 ? `${getTunnelLabel(code, fare)} (${formatGBP(tunnelFee)})` : '—';
           const page = AIRPORT_PAGES[code] || '#';
           return `
-            <tr class="hover:bg-zinc-800/40">
-              <td class="px-5 py-3 font-bold text-white">${fare.name}</td>
-              <td class="px-5 py-3 font-semibold text-zinc-300">${drop > 0 ? formatGBP(drop) : 'Included / £0'}</td>
-              <td class="px-5 py-3 text-zinc-400">${tunnelName}</td>
-              <td class="px-5 py-3 font-semibold text-gold-400">${formatGBP(MEET_AND_GREET_FEE)}</td>
+            <tr class="hover:bg-[#FAF8F4]">
+              <td class="px-5 py-3 font-bold text-navy-900">${fare.name}</td>
+              <td class="px-5 py-3 font-semibold text-zinc-700">${drop > 0 ? formatGBP(drop) : 'Included / £0'}</td>
+              <td class="px-5 py-3 text-zinc-500">${tunnelName}</td>
+              <td class="px-5 py-3 font-semibold text-gold-600">${formatGBP(MEET_AND_GREET_FEE)}</td>
               <td class="px-5 py-3 text-right">
-                ${page !== '#' ? `<a href="${page}" class="text-gold-400 font-bold hover:underline">View →</a>` : '—'}
+                ${page !== '#' ? `<a href="${page}" class="text-navy-900 font-bold hover:underline">View →</a>` : '—'}
               </td>
             </tr>
           `;
@@ -1106,11 +1107,11 @@
       if (!el) return;
       const list = getClientHistory();
       updateHistoryCountBadge();
-      if (!list.length) { el.innerHTML = '<div class="py-6 text-center text-zinc-500">No completed trips yet.</div>'; return; }
+      if (!list.length) { el.innerHTML = '<div class="py-6 text-center text-zinc-400">No completed trips yet.</div>'; return; }
       el.innerHTML = list.map(item => `
-        <div class="p-3.5 rounded-2xl bg-navy-950 border border-zinc-800 flex items-center justify-between">
-          <div><span class="font-black text-white">${formatDisplayRef(item.ref)}</span> <span class="text-[10px] font-bold text-zinc-400 ml-1">${item.status}</span></div>
-          <span class="font-black text-gold-400">${formatGBP(item.total_price)}</span>
+        <div class="p-3.5 rounded-2xl bg-[#FAF8F4] border border-[#E5DEC9] flex items-center justify-between">
+          <div><span class="font-black text-navy-900">${formatDisplayRef(item.ref)}</span> <span class="text-[10px] font-bold text-zinc-500 ml-1">${item.status}</span></div>
+          <span class="font-black text-navy-900">${formatGBP(item.total_price)}</span>
         </div>
       `).join('');
     }
@@ -1156,11 +1157,11 @@
       const airport = isAirportFare(code, fare);
 
       document.getElementById('dir-from-folkestone').className = !isTo
-        ? 'py-2.5 px-2 rounded-xl text-xs font-extrabold bg-gold-500 text-navy-950 shadow-sm transition'
-        : 'py-2.5 px-2 rounded-xl text-xs font-extrabold text-zinc-400 hover:text-white transition';
+        ? 'py-2.5 px-2 rounded-xl text-xs font-extrabold bg-navy-900 text-gold-400 shadow-sm transition'
+        : 'py-2.5 px-2 rounded-xl text-xs font-extrabold text-zinc-600 hover:text-navy-900 transition';
       document.getElementById('dir-to-folkestone').className = isTo
-        ? 'py-2.5 px-2 rounded-xl text-xs font-extrabold bg-gold-500 text-navy-950 shadow-sm transition'
-        : 'py-2.5 px-2 rounded-xl text-xs font-extrabold text-zinc-400 hover:text-white transition';
+        ? 'py-2.5 px-2 rounded-xl text-xs font-extrabold bg-navy-900 text-gold-400 shadow-sm transition'
+        : 'py-2.5 px-2 rounded-xl text-xs font-extrabold text-zinc-600 hover:text-navy-900 transition';
 
       mountDirectionPanels(isTo);
 
@@ -1238,23 +1239,23 @@
           const baseWithCity = Number((Number(fare.estate_fare || 0) + offset).toFixed(2));
           const isAirport = isAirportFare(code, fare);
           return `
-            <button type="button" onclick="selectRouteFromCard('${code}', '${city}')" class="w-full py-2.5 flex items-center justify-between gap-2 text-left hover:bg-zinc-800/60 px-2 rounded-xl transition">
+            <button type="button" onclick="selectRouteFromCard('${code}', '${city}')" class="w-full py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[#FAF8F4] px-2 rounded-xl transition">
               <div>
-                <div class="font-bold text-white">${fare.name}</div>
-                <div class="text-[11px] text-zinc-400">${city} · ${isAirport ? '£14 M&G on pickup' : 'Zone fare'}</div>
+                <div class="font-bold text-navy-900">${fare.name}</div>
+                <div class="text-[11px] text-zinc-500">${city} · ${isAirport ? '£14 M&G on pickup' : 'Zone fare'}</div>
               </div>
-              <div class="text-sm font-black text-gold-400 whitespace-nowrap">${formatGBP(baseWithCity)}</div>
+              <div class="text-sm font-black text-navy-900 whitespace-nowrap">${formatGBP(baseWithCity)}</div>
             </button>
           `;
         }).join('');
 
         return `
-          <div class="rounded-2xl border border-zinc-800 bg-navy-950 overflow-hidden">
-            <div class="px-3.5 py-2.5 bg-navy-900 border-b border-zinc-800 flex items-center justify-between">
-              <span class="font-extrabold text-white">${city}</span>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-gold-400">Fixed Fare</span>
+          <div class="rounded-2xl border border-[#E5DEC9] bg-white overflow-hidden">
+            <div class="px-3.5 py-2.5 bg-[#FAF8F4] border-b border-[#E5DEC9] flex items-center justify-between">
+              <span class="font-extrabold text-navy-900">${city}</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-gold-600">Fixed Fare</span>
             </div>
-            <div class="divide-y divide-zinc-800/80 p-1.5">${rows}</div>
+            <div class="divide-y divide-[#EFEAE0] p-1.5">${rows}</div>
           </div>
         `;
       }).join('');
@@ -1277,12 +1278,12 @@
       const container = document.getElementById('my-bookings-list');
       const menuList = document.getElementById('menu-bookings-list');
       const refs = getSavedRefs();
-      if (menuList) menuList.innerHTML = refs.length ? refs.map(i => `<button type="button" onclick="closeSideMenu(); openTrackView('${i.ref}')" class="w-full text-left px-3 py-2 rounded-xl bg-navy-950 border border-zinc-800 text-xs font-bold text-gold-400">📍 ${formatDisplayRef(i.ref)}</button>`).join('') : '<div class="text-xs text-zinc-500">No bookings yet.</div>';
+      if (menuList) menuList.innerHTML = refs.length ? refs.map(i => `<button type="button" onclick="closeSideMenu(); openTrackView('${i.ref}')" class="w-full text-left px-3 py-2 rounded-xl bg-[#FAF8F4] border border-[#E5DEC9] text-xs font-bold text-navy-900">📍 ${formatDisplayRef(i.ref)}</button>`).join('') : '<div class="text-xs text-zinc-400">No bookings yet.</div>';
       if (!bar || !container) return;
       const hidden = document.getElementById('booking-form')?.classList.contains('hidden');
       if (!refs.length || hidden) { bar.classList.add('hidden'); return; }
       bar.classList.remove('hidden');
-      container.innerHTML = refs.map(i => `<button type="button" onclick="openTrackView('${i.ref}')" class="px-3 py-1.5 rounded-xl bg-navy-950 border border-zinc-700 text-xs font-extrabold text-gold-400">📍 ${formatDisplayRef(i.ref)}</button>`).join('');
+      container.innerHTML = refs.map(i => `<button type="button" onclick="openTrackView('${i.ref}')" class="px-3 py-1.5 rounded-xl bg-[#FAF8F4] border border-[#DDD4BC] text-xs font-extrabold text-navy-900">📍 ${formatDisplayRef(i.ref)}</button>`).join('');
     }
 
     function dismissStatusBanner() { clearTimeout(bannerTimer); document.getElementById('global-status-banner')?.classList.add('hidden'); }
@@ -1300,7 +1301,7 @@
       const el = document.getElementById('api-status');
       if (!el) return;
       el.textContent = text;
-      el.className = state === 'live' ? 'text-[10px] font-bold px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : state === 'offline' ? 'text-[10px] font-bold px-2 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30' : 'text-[10px] font-bold px-2 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      el.className = state === 'live' ? 'text-[10px] font-bold px-2 py-1 rounded-full bg-emerald-500/20 text-emerald-200' : state === 'offline' ? 'text-[10px] font-bold px-2 py-1 rounded-full bg-rose-500/20 text-rose-200' : 'text-[10px] font-bold px-2 py-1 rounded-full bg-amber-400/20 text-amber-200';
     }
 
     function showError(msg) { const b = document.getElementById('error-box'); if (!b) return; b.textContent = msg; b.classList.remove('hidden'); b.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
@@ -1326,7 +1327,7 @@
       soundEnabled = !soundEnabled;
       const btn = document.getElementById('client-sound-btn');
       const badge = document.getElementById('menu-sound-badge');
-      if (btn) { btn.textContent = soundEnabled ? '🔔 On' : '🔕 Off'; btn.className = soundEnabled ? 'bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold px-2.5 py-1.5 rounded-lg' : 'bg-zinc-800 text-zinc-300 border border-zinc-700 text-[10px] font-bold px-2.5 py-1.5 rounded-lg'; }
+      if (btn) { btn.textContent = soundEnabled ? '🔔 On' : '🔕 Off'; btn.className = soundEnabled ? 'bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-1.5 rounded-lg' : 'bg-zinc-200 text-zinc-700 text-[10px] font-bold px-2.5 py-1.5 rounded-lg'; }
       if (badge) badge.textContent = soundEnabled ? '🔔 On' : '🔕 Off';
       if (soundEnabled) playStatusSound();
     }
@@ -1373,9 +1374,9 @@
       const calc = calculateBreakdown(fare.code, fare, bookingDirection);
       document.getElementById('total-price').textContent = formatGBP(calc.total);
       document.getElementById('price-breakdown').textContent = formatRouteLabel(fare, calc.city, bookingDirection);
-      const rows = [`<div class="flex justify-between"><span>Fixed fare (${calc.city})</span><span class="font-bold text-white">${formatGBP(calc.base)}</span></div>`];
-      if (calc.dropoff > 0) rows.push(`<div class="flex justify-between"><span>Airport drop-off fee</span><span class="font-bold text-white">${formatGBP(calc.dropoff)}</span></div>`);
-      if (calc.tunnel > 0) rows.push(`<div class="flex justify-between"><span>${calc.tunnelLabel} (est. UK)</span><span class="font-bold text-white">${formatGBP(calc.tunnel)}</span></div>`);
+      const rows = [`<div class="flex justify-between"><span>Fixed fare (${calc.city})</span><span class="font-bold">${formatGBP(calc.base)}</span></div>`];
+      if (calc.dropoff > 0) rows.push(`<div class="flex justify-between"><span>Airport drop-off fee</span><span class="font-bold">${formatGBP(calc.dropoff)}</span></div>`);
+      if (calc.tunnel > 0) rows.push(`<div class="flex justify-between"><span>${calc.tunnelLabel} (est. UK)</span><span class="font-bold">${formatGBP(calc.tunnel)}</span></div>`);
       if (calc.congestion > 0) rows.push(`<div class="flex justify-between text-amber-300"><span>Congestion Charge (est. UK)</span><span class="font-bold">${formatGBP(calc.congestion)}</span></div>`);
       if (calc.meetAndGreet > 0) rows.push(`<div class="flex justify-between text-gold-400"><span>Meet &amp; Greet (pickup)</span><span class="font-bold">${formatGBP(calc.meetAndGreet)}</span></div>`);
       feesListEl.innerHTML = rows.join('');
