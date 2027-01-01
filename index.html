@@ -190,7 +190,7 @@
   </div>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 pb-14 space-y-8">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 pb-24 space-y-8">
 
     <!-- Top Layout: Form + Desktop Overview -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -562,6 +562,53 @@
     </div>
   </footer>
 
+  <!-- Floating Quick-Help Chat + WhatsApp Button -->
+  <div id="kaj-float-wrap" class="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2.5">
+
+    <!-- FAQ Assistant Panel -->
+    <div id="kaj-chat-panel" class="hidden w-[320px] max-w-[calc(100vw-2rem)] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-navy-900 text-white px-4 py-3 flex items-center justify-between">
+        <div>
+          <div class="text-sm font-extrabold leading-none">Kent Airport <span class="text-gold-400">Assistant</span></div>
+          <div class="text-[10px] text-slate-300 mt-0.5">Instant answers · £0 auto-help</div>
+        </div>
+        <button type="button" onclick="toggleKajChat()" aria-label="Close assistant" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold">✕</button>
+      </div>
+
+      <div id="kaj-chat-messages" class="p-3.5 space-y-2.5 max-h-72 overflow-y-auto bg-slate-50 text-xs">
+        <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm p-3 text-slate-700 shadow-sm">
+          Hi! Tap a topic below for an instant answer, or message us on WhatsApp.
+        </div>
+      </div>
+
+      <div class="p-3 bg-white border-t border-slate-100 space-y-2">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="kajAskFaq('prices')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-[11px] font-bold transition">💷 Prices</button>
+          <button type="button" onclick="kajAskFaq('luggage')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-[11px] font-bold transition">🧳 Car &amp; Luggage</button>
+          <button type="button" onclick="kajAskFaq('meet')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-[11px] font-bold transition">✈️ Meet &amp; Greet</button>
+          <button type="button" onclick="kajAskFaq('notice')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-[11px] font-bold transition">⏱️ 12h Notice</button>
+          <button type="button" onclick="kajAskFaq('cancel')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-[11px] font-bold transition">✖️ Cancel / Refund</button>
+          <button type="button" onclick="kajAskFaq('track')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-[11px] font-bold transition">📍 Track Booking</button>
+        </div>
+        <a href="https://wa.me/447386966115?text=Hi%2C%20I%27d%20like%20to%20ask%20about%20an%20airport%20transfer." target="_blank" rel="noopener" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+          <span>💬</span><span>Chat on WhatsApp</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Floating Buttons Row -->
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="toggleKajChat()" class="px-3.5 py-3 rounded-full bg-navy-900 hover:bg-navy-800 text-white shadow-xl border border-gold-400/40 text-xs font-extrabold flex items-center gap-1.5 transition active:scale-95">
+        <span>💬</span><span>Quick Help</span>
+      </button>
+      <a href="https://wa.me/447386966115?text=Hi%2C%20I%27d%20like%20to%20ask%20about%20an%20airport%20transfer." target="_blank" rel="noopener" aria-label="Message on WhatsApp" class="w-12 h-12 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white shadow-xl flex items-center justify-center text-xl transition active:scale-95">
+        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .09 5.37.09 11.97c0 2.11.55 4.17 1.6 5.99L0 24l6.21-1.63a11.94 11.94 0 0 0 5.85 1.49h.01c6.6 0 11.97-5.37 11.97-11.97 0-3.2-1.25-6.2-3.52-8.41ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.69.97.98-3.6-.23-.37a9.85 9.85 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.83-9.92 9.83Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+
   <script>
     const API_BASE = 'https://ft-api.nicumarcu15.workers.dev';
     const SOURCE_SITE = 'kentairportjourneys.co.uk';
@@ -625,6 +672,53 @@
       { code: 'LON_N', category: 'london', name: 'London North', estate_fare: 130, dropoff_fee: 0, dartford_fee: 7 },
       { code: 'LON_C', category: 'london', name: 'London Central', estate_fare: 135, dropoff_fee: 0, dartford_fee: 7 }
     ];
+
+    const KAJ_FAQ_ANSWERS = {
+      prices: {
+        q: 'What are the fixed prices?',
+        a: 'From Folkestone (standard car): Gatwick £110, Heathrow £135, Stansted £140, Luton £175, London City £115. Dover is +£20; Ashford and Canterbury are +£30. Tunnel/crossing and Congestion Charge apply where active.'
+      },
+      luggage: {
+        q: 'What car and luggage fit?',
+        a: 'We operate a standard estate car for up to 4 passengers and up to 4 standard suitcases.'
+      },
+      meet: {
+        q: 'How do airport pickups work?',
+        a: 'Airport pickups include a £14 Meet & Greet fee instead of the drop-off fee. Please include your arrival terminal and flight number when booking.'
+      },
+      notice: {
+        q: 'Can I book less than 12 hours ahead?',
+        a: 'Online bookings require at least 12 hours advance notice. For shorter notice, please message us directly on WhatsApp to check availability.'
+      },
+      cancel: {
+        q: 'What is the cancellation policy?',
+        a: 'Free cancellation up to 6 hours before pickup (100% refund). Cancellations within 6 hours of pickup are non-refundable (0% refund).'
+      },
+      track: {
+        q: 'How do I track my booking?',
+        a: 'Tap "Track" at the top of the page (or in the ☰ menu) and enter your booking reference (e.g. KAJ-12345).'
+      }
+    };
+
+    function toggleKajChat() {
+      document.getElementById('kaj-chat-panel')?.classList.toggle('hidden');
+    }
+
+    function kajAskFaq(key) {
+      const item = KAJ_FAQ_ANSWERS[key];
+      const box = document.getElementById('kaj-chat-messages');
+      if (!item || !box) return;
+
+      box.insertAdjacentHTML('beforeend', `
+        <div class="flex justify-end">
+          <div class="bg-navy-900 text-white rounded-2xl rounded-tr-sm px-3 py-2 max-w-[85%] font-semibold">${item.q}</div>
+        </div>
+        <div class="flex justify-start">
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm p-3 text-slate-700 max-w-[90%] shadow-sm">${item.a}</div>
+        </div>
+      `);
+      box.scrollTop = box.scrollHeight;
+    }
 
     let faresMap = {};
     let orderedFares = [];
