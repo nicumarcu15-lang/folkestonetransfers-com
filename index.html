@@ -18,7 +18,7 @@
     }
   </script>
   <style>
-    color-scheme: light;
+    :root { color-scheme: light; }
     .kaj-ticker {
       overflow: hidden;
       background: #18202C;
@@ -199,15 +199,15 @@
       <!-- Left Info Panel (Desktop) -->
       <aside class="hidden lg:block lg:col-span-5 space-y-4 sticky top-24">
         <div class="bg-white rounded-3xl shadow-sm border border-[#E5DEC9] p-5 space-y-4">
-          <div class="relative h-44 w-full rounded-2xl overflow-hidden bg-gradient-to-br from-navy-900 to-navy-800 border border-[#E5DEC9]">
+          <div class="relative h-44 w-full rounded-2xl overflow-hidden bg-[#F3EFE6] border border-[#E5DEC9]">
             <img
-              src="folkestone-c5x-airport-clean.webp"
+              src="folkestone-c5x-airport-clean.jpg"
               alt="Standard private hire car for Kent airport transfers"
               class="w-full h-full object-cover"
               loading="lazy"
               onerror="this.style.display='none'"
             >
-            <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/20 to-transparent flex items-end p-3.5">
+            <div class="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-navy-950/15 to-transparent flex items-end p-3.5">
               <span class="text-[11px] font-bold text-white tracking-wide">Standard car · Max 4 passengers · Max 4 suitcases</span>
             </div>
           </div>
@@ -830,14 +830,27 @@
         cardsEl.innerHTML = airports.map(fare => {
           const code = String(fare.code).toUpperCase();
           const base = Number(fare.estate_fare || 0);
+          const drop = Number(fare.dropoff_fee || 0);
+          const tunnel = Number(
+            fare.dartford_fee || (LONDON_ZONES_WITH_DARTFORD.has(code) ? DARTFORD_FEE_GBP : 0)
+          );
+          const total = Number((base + drop + tunnel).toFixed(2));
+          const tunnelLabel = getTunnelLabel(code, fare).replace(' Crossing', '').replace(' Tunnel', '');
           const page = AIRPORT_PAGES[code] || '#';
+
+          const parts = [`Base ${formatGBP(base)}`];
+          if (drop > 0) parts.push(`Drop-off ${formatGBP(drop)}`);
+          if (tunnel > 0) parts.push(`${tunnelLabel} ${formatGBP(tunnel)}`);
+          const breakdownLine = parts.join(' + ');
+
           return `
             <div class="bg-white rounded-2xl border border-[#E5DEC9] shadow-sm p-4 flex flex-col justify-between gap-3 hover:border-gold-500 transition">
               <div>
                 <div class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">From Folkestone</div>
                 <div class="text-sm font-extrabold text-navy-900 mt-0.5">${fare.name}</div>
-                <div class="text-2xl font-black text-navy-900 mt-2">${formatGBP(base)}</div>
-                <div class="text-[10px] text-zinc-500 mt-0.5">Standard car · Max 4 pax</div>
+                <div class="text-2xl font-black text-navy-900 mt-2">${formatGBP(total)}</div>
+                <div class="text-[10px] font-semibold text-zinc-600 mt-0.5 leading-snug">${breakdownLine}</div>
+                <div class="text-[10px] text-zinc-400 mt-0.5">Standard car · Max 4 pax</div>
               </div>
               <div class="flex flex-col gap-1.5 pt-2 border-t border-[#EFEAE0]">
                 <button type="button" onclick="selectRouteFromCard('${code}', 'Folkestone')" class="w-full py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-extrabold transition">Book Now</button>
