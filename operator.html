@@ -20,7 +20,7 @@
       --amber: #d97706;
       --danger-bg: #26293d;
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
@@ -54,7 +54,7 @@
     .logo {
       width: 34px; height: 34px; border-radius: 9px;
       background: var(--gold); color: var(--gold-text);
-      font-weight: 900; display: grid; place-items: center; font-size: 14px;
+      font-weight: 900; display: grid; place-items: center; font-size: 13px;
     }
     .brand-title { font-weight: 800; font-size: 15px; line-height: 1.1; }
     .brand-sub { font-size: 10px; letter-spacing: 0.8px; color: var(--muted); text-transform: uppercase; }
@@ -163,17 +163,17 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <div class="logo">FT</div>
+        <div class="logo" id="brandLogo">FT</div>
         <div>
-          <div class="brand-title">FT Operator</div>
-          <div class="brand-sub">Web Dispatch Console</div>
+          <div class="brand-title" id="brandTitle">FT Operator</div>
+          <div class="brand-sub" id="brandSub">Web Dispatch Console</div>
         </div>
       </div>
       <div class="pills">
         <button class="pill gold" id="btnDuty">On</button>
         <button class="pill" id="btnRefresh" title="Refresh">↻</button>
         <span class="pill live" id="liveBadge">Live</span>
-        <a class="pill" href="index.html">Client</a>
+        <a class="pill" id="clientLink" href="index.html">Client</a>
       </div>
     </header>
 
@@ -213,6 +213,45 @@
     let selectedId = null;
     const seenPendingIds = new Set(jobs.filter(j => j.status === 'Pending').map(j => j.id));
     let alertAudioCtx = null;
+
+    function getBrandForJob(job) {
+      const ref = String(job?.id || '').trim().toUpperCase();
+      if (ref.startsWith('KAJ-')) {
+        return {
+          code: 'KAJ',
+          name: 'Kent Airport Journeys',
+          title: 'KAJ Driver Dispatch',
+          sub: 'KAJ Dispatch Console',
+          clientHref: 'https://kentairportjourneys.co.uk/',
+          clientExternal: true,
+        };
+      }
+      return {
+        code: 'FT',
+        name: 'Folkestone Transfers',
+        title: 'FT Operator',
+        sub: 'Web Dispatch Console',
+        clientHref: 'index.html',
+        clientExternal: false,
+      };
+    }
+
+    function applyHeaderBrand(job) {
+      const brand = getBrandForJob(job);
+      document.title = `${brand.title} — Dispatch Console`;
+      document.getElementById('brandLogo').textContent = brand.code;
+      document.getElementById('brandTitle').textContent = brand.title;
+      document.getElementById('brandSub').textContent = brand.sub;
+      const clientLink = document.getElementById('clientLink');
+      clientLink.href = brand.clientHref;
+      if (brand.clientExternal) {
+        clientLink.target = '_blank';
+        clientLink.rel = 'noopener';
+      } else {
+        clientLink.removeAttribute('target');
+        clientLink.removeAttribute('rel');
+      }
+    }
 
     function loadJobs() {
       try {
@@ -462,6 +501,7 @@
       renderSwitcher();
 
       const job = currentJob();
+      applyHeaderBrand(job);
       const container = document.getElementById('viewContainer');
 
       if (!job) {
@@ -471,13 +511,14 @@
         return;
       }
 
+      const brand = getBrandForJob(job);
       const base = Number(job.baseFare || 0);
       const drop = Number(job.dropoffFee || 0);
       const extras = Number(job.extrasFee || 0);
       const total = Number(job.totalPrice || (base + drop + extras));
       const cleanPhone = String(job.phone || '').replace(/[^\d]/g, '');
-      const smsArrived = encodeURIComponent(`Folkestone Transfers: Your driver has arrived for ${job.id}.`);
-      const waBody = encodeURIComponent(`Folkestone Transfers (${job.id}) - ${job.pickup} to ${job.dropoff}. Total £${total}.`);
+      const smsArrived = encodeURIComponent(`${brand.name}: Your driver has arrived for ${job.id}.`);
+      const waBody = encodeURIComponent(`${brand.name} (${job.id}) - ${job.pickup} to ${job.dropoff}. Total £${total}.`);
       const fl = flightLink(job);
       const statusCls = job.status === 'Completed' ? 'ok' : (job.status === 'Cancelled' || job.status === 'Declined' ? 'bad' : '');
 
@@ -694,7 +735,7 @@
     });
 
     document.getElementById('btnNew').addEventListener('click', () => {
-      const id = 'FT-' + String(Math.floor(10000 + Math.random() * 89999));
+      const id = 'KAJ-' + String(Math.floor(10000 + Math.random() * 89999));
       const item = {
         id, status: 'Pending', tab: 'queue',
         pickupAt: new Date(Date.now() + 24 * 3600e3).toISOString(),
@@ -713,7 +754,7 @@
       const blob = new Blob([JSON.stringify(jobs, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `ft-operator-jobs-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `operator-jobs-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
     });
 
