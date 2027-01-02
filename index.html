@@ -1,9 +1,50 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Kent Airport Journeys — Folkestone, Dover, Ashford &amp; Canterbury</title>
+  <title>Kent Airport Journeys — Fixed-Fare Airport Transfers | Folkestone, Dover, Ashford &amp; Canterbury</title>
+  <meta name="description" content="Fixed-fare private hire airport transfers from Folkestone, Dover, Ashford &amp; Canterbury to Gatwick, Heathrow, Stansted, Luton &amp; London City. Standard estate car up to 4 passengers.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://kentairportjourneys.co.uk/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kent Airport Journeys">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:url" content="https://kentairportjourneys.co.uk/">
+  <meta property="og:title" content="Kent Airport Journeys — Fixed-Fare Airport Transfers Across Kent">
+  <meta property="og:description" content="Direct private hire from Folkestone, Dover, Ashford &amp; Canterbury to Gatwick, Heathrow, Stansted, Luton &amp; London City. Upfront fixed fares.">
+  <meta property="og:image" content="https://kentairportjourneys.co.uk/folkestone-c5x-airport-clean.jpg">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Kent Airport Journeys — Fixed-Fare Airport Transfers">
+  <meta name="twitter:description" content="Fixed-fare airport transfers from Folkestone, Dover, Ashford &amp; Canterbury.">
+  <meta name="twitter:image" content="https://kentairportjourneys.co.uk/folkestone-c5x-airport-clean.jpg">
+
+  <!-- Structured Data (LocalBusiness / TaxiService) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TaxiService",
+    "name": "Kent Airport Journeys",
+    "url": "https://kentairportjourneys.co.uk/",
+    "telephone": "+447386966115",
+    "priceRange": "££",
+    "areaServed": [
+      { "@type": "City", "name": "Folkestone" },
+      { "@type": "City", "name": "Dover" },
+      { "@type": "City", "name": "Ashford" },
+      { "@type": "City", "name": "Canterbury" }
+    ],
+    "serviceType": "Airport Transfers & Private Hire",
+    "sameAs": [
+      "https://wa.me/447386966115"
+    ]
+  }
+  </script>
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -202,7 +243,7 @@
           <div class="relative h-44 w-full rounded-2xl overflow-hidden bg-[#F3EFE6] border border-[#E5DEC9]">
             <img
               src="folkestone-c5x-airport-clean.jpg"
-              alt="Standard private hire car for Kent airport transfers"
+              alt="Black Citroen C5 X standard private hire car for Kent airport transfers"
               class="w-full h-full object-cover"
               loading="lazy"
               onerror="this.style.display='none'"
@@ -511,7 +552,7 @@
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
           <h2 class="text-xl font-extrabold text-navy-900">Folkestone Airport Transfer Prices</h2>
-          <p class="text-xs text-zinc-500">Standard car (max 4 passengers, max 4 suitcases). Tap a card to book or open the airport page.</p>
+          <p class="text-xs text-zinc-500">Base fares shown large; total with drop-off &amp; crossing noted below. Tap a card to book or open the airport page.</p>
         </div>
       </div>
       <div id="airport-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
@@ -838,18 +879,21 @@
           const tunnelLabel = getTunnelLabel(code, fare).replace(' Crossing', '').replace(' Tunnel', '');
           const page = AIRPORT_PAGES[code] || '#';
 
-          const parts = [`Base ${formatGBP(base)}`];
-          if (drop > 0) parts.push(`Drop-off ${formatGBP(drop)}`);
-          if (tunnel > 0) parts.push(`${tunnelLabel} ${formatGBP(tunnel)}`);
-          const breakdownLine = parts.join(' + ');
+          const breakdownParts = [`Base ${formatGBP(base)}`];
+          if (drop > 0) breakdownParts.push(`Drop-off ${formatGBP(drop)}`);
+          if (tunnel > 0) breakdownParts.push(`${tunnelLabel} ${formatGBP(tunnel)}`);
+          const hasExtras = drop > 0 || tunnel > 0;
+          const totalSubline = hasExtras
+            ? `Total ${formatGBP(total)} (${breakdownParts.join(' + ')})`
+            : `Base fare only · ${breakdownParts[0]}`;
 
           return `
             <div class="bg-white rounded-2xl border border-[#E5DEC9] shadow-sm p-4 flex flex-col justify-between gap-3 hover:border-gold-500 transition">
               <div>
                 <div class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">From Folkestone</div>
                 <div class="text-sm font-extrabold text-navy-900 mt-0.5">${fare.name}</div>
-                <div class="text-2xl font-black text-navy-900 mt-2">${formatGBP(total)}</div>
-                <div class="text-[10px] font-semibold text-zinc-600 mt-0.5 leading-snug">${breakdownLine}</div>
+                <div class="text-2xl font-black text-navy-900 mt-2">${formatGBP(base)}</div>
+                <div class="text-[10px] font-semibold text-zinc-600 mt-0.5 leading-snug">${totalSubline}</div>
                 <div class="text-[10px] text-zinc-400 mt-0.5">Standard car · Max 4 pax</div>
               </div>
               <div class="flex flex-col gap-1.5 pt-2 border-t border-[#EFEAE0]">
